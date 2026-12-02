@@ -2,6 +2,7 @@
 !.gitignore
 !.vscodeignore
 !.vscode/
+AGENTS.md
 
 # Dependencies and generated packages
 node_modules/
