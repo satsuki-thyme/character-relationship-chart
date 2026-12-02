@@ -5,6 +5,6 @@
     "type": "extensionHost",
     "request": "launch",
     "args": ["--extensionDevelopmentPath=${workspaceFolder}"],
-    "outFiles": ["${workspaceFolder}/src/**/*.js"]
+    "outFiles": ["${workspaceFolder}/apps/vscode-extension/**/*.js", "${workspaceFolder}/packages/**/*.js"]
   }]
 }

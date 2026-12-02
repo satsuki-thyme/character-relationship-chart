@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const { pathToFileURL } = require('node:url');
 const core = require('../packages/core');
 const { harness } = require('./helpers/vscode-harness');
 const coreRoot = path.resolve(__dirname, '../packages/core');
@@ -72,9 +73,9 @@ test('VS Code permits the shared geometry asset and loads it before the UI', asy
     await h.commands.get('characterRelationshipChart.open')(doc.uri);
     const webview = h.created[0].webview;
     const roots = webview.options.localResourceRoots.map(uri => uri.path);
-    assert.deepEqual(roots, [path.resolve(__dirname, '../media'), coreRoot]);
+    assert.deepEqual(roots, ['packages/ui', 'packages/vscode-adapter', 'packages/core'].map(dir => new URL(pathToFileURL(path.resolve(__dirname, '..', dir))).pathname).map(decodeURIComponent));
     assert.match(webview.html, /packages\/core\/graph\.js/);
-    assert.ok(webview.html.indexOf('packages/core/graph.js') < webview.html.indexOf('media/main.js'));
+    assert.ok(webview.html.indexOf('packages/core/graph.js') < webview.html.indexOf('packages/ui/main.js'));
     assert.doesNotMatch(webview.html, /media\/graph\.js/);
   } finally { await h.dispose(); }
 });

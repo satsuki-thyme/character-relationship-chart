@@ -1,4 +1,5 @@
 'use strict';
+const { pathToFileURL } = require('node:url');
 // Actual Chromium rendering/input + production UI/adapter/extension.
 // The VS Code API and filesystem are simulated; this is not Extension Host.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), http = require('node:http');
@@ -33,13 +34,13 @@ const server = http.createServer(async (request, response) => {
     if (url.pathname === '/vscode' || url.pathname === '/reopen') {
       if (url.pathname === '/reopen') { panel.dispose(); await new Promise(r=>setTimeout(r,40)); await open(); }
       const nonce = panel.webview.html.match(/<script nonce="([^"]+)"/)[1];
-      const html = panel.webview.html.replaceAll('file://'+root,origin).replaceAll('vscode-webview://test',origin)
+      const html = panel.webview.html.replaceAll(pathToFileURL(root).href,origin).replaceAll('vscode-webview://test',origin)
         .replace("default-src &#39;none&#39;;", "default-src &#39;none&#39;; connect-src &#39;self&#39;;")
         .replace('<script nonce=', `<script nonce="${nonce}">${bridge}</script><script nonce=`);
       response.setHeader('Content-Type','text/html; charset=utf-8');response.end(html);return;
     }
-    if (/^\/(?:media\/[\w.-]+|packages\/core\/graph\.js)$/.test(url.pathname)) {
-      const file = url.pathname === '/media/main.js' && process.env.CRC_SHARED_UI_MAIN ? path.resolve(process.env.CRC_SHARED_UI_MAIN) : path.join(root,url.pathname);
+    if (/^\/(?:packages\/(?:ui\/(?:main\.js|editor\.js|style\.css)|vscode-adapter\/vscode-(?:host\.js|bootstrap\.js|theme\.css))|packages\/core\/graph\.js)$/.test(url.pathname)) {
+      const file = url.pathname === '/packages/ui/main.js' && process.env.CRC_SHARED_UI_MAIN ? path.resolve(process.env.CRC_SHARED_UI_MAIN) : path.join(root,url.pathname);
       response.setHeader('Content-Type',file.endsWith('.css')?'text/css':'text/javascript');response.end(fs.readFileSync(file));return;
     }
     if (url.pathname === '/notify') { panel.visible=false;await visibility({webviewPanel:panel});panel.visible=true;await visibility({webviewPanel:panel});response.end('{}');return; }

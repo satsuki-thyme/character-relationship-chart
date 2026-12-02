@@ -2,12 +2,12 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { JSDOM } = require('jsdom');
-const { createWebHost } = require('../web/host');
+const { createWebHost } = require('../packages/web-adapter/host');
 const G = require('../packages/core/graph');
 const source = '{ // keep コメント\n"groups":[{"id":"g1","label":"One"},{"id":"g2","label":"Two"}],"nodes":[{"id":"a","label":"A","groups":["g1","g2"]},{"id":"b","label":"B"}],"edges":[{"from":"a","to":"b","shape":"curved","label":"Link"}]}';
 const pause = () => new Promise(resolve => setTimeout(resolve, 25));
 async function fixture() {
-  const dom = new JSDOM('<!doctype html><body>' + fs.readFileSync(path.join(__dirname, '../media/ui.html'), 'utf8') + '</body>', { runScripts: 'outside-only', pretendToBeVisual: true });
+  const dom = new JSDOM('<!doctype html><body>' + fs.readFileSync(path.join(__dirname, '../packages/ui/ui.html'), 'utf8') + '</body>', { runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window, $ = id => w.document.getElementById(id), errors = [], outputs = [];
   w.addEventListener('error', e => errors.push(String(e.error)));
   w.ResizeObserver = class { observe() {} };
@@ -19,7 +19,7 @@ async function fixture() {
   w.RelationsGraph = G;
   let ui;
   const host = createWebHost({ readText: f => f.text(), downloadText: (text, name) => outputs.push({ text, name }), canTravel: () => !ui.hasPendingEdits() });
-  for (const file of ['editor.js', 'main.js']) w.eval(fs.readFileSync(path.join(__dirname, '../media', file), 'utf8'));
+  for (const file of ['editor.js', 'main.js']) w.eval(fs.readFileSync(path.join(__dirname, '../packages/ui', file), 'utf8'));
   ui = w.RelationsUi(host);
   await host.openFiles([new File([source], 'cast.jsonc')]); await pause();
   return { w, $, host, ui, outputs,

@@ -1,6 +1,6 @@
 'use strict';
 const vscode = require('vscode');
-const { parseConfig, editConfig, normalizeState } = require('../packages/core');
+const { parseConfig, editConfig, normalizeState } = require('../core');
 const { getHtml } = require('./webview');
 const { createStorage, stateUri } = require('./storage');
 const VIEW = 'characterRelationshipChart.preview.v2';
@@ -143,7 +143,7 @@ function activate(context) {
       disposed = true; track(flush()); clearTimeout(textTimer); clearTimeout(watchTimer); watcher?.dispose(); panels.delete(key); diagnostics.delete(document.uri);
       for (const handler of handlers) handler.dispose();
     }));
-    watch(); webview.options = { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media'), vscode.Uri.joinPath(context.extensionUri, 'packages', 'core')] }; webview.html = getHtml(webview, context.extensionUri, vscode.Uri);
+    watch(); webview.options = { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'packages', 'ui'), vscode.Uri.joinPath(context.extensionUri, 'packages', 'vscode-adapter'), vscode.Uri.joinPath(context.extensionUri, 'packages', 'core')] }; webview.html = getHtml(webview, context.extensionUri, vscode.Uri);
   }
   context.subscriptions.push(vscode.commands.registerCommand('characterRelationshipChart.open', safe(open)));
   context.subscriptions.push(vscode.commands.registerCommand('characterRelationshipChart.migrateLegacy', safe(async () => { await migration; await migrate(); })));

@@ -1,5 +1,5 @@
 'use strict';
-const { normalizeState, encodeState, parseState } = require('../packages/core');
+const { normalizeState, encodeState, parseState } = require('../core');
 function stateUri(source) { return source.with({ path: source.path + '.view.json' }); }
 function createStorage(vscode) {
   const fs = vscode.workspace.fs, stores = new Map();

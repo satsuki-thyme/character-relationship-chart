@@ -1,9 +1,9 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const { createWebHost } = require('../web/host');
+const { createWebHost } = require('../packages/web-adapter/host');
 const { parseState, encodeState, normalizeState, VIEW_LIMITS } = require('../packages/core/view-state');
 const { parseConfig } = require('../packages/core/config');
-const { supportsViewSaveAs } = require('../web/file-access');
+const { supportsViewSaveAs } = require('../packages/web-adapter/file-access');
 const source = '\uFEFF{\r\n\t// untouched コメント\r\n\t"nodes":[{"id":"a","label":"A"},{"id":"b","label":"B"}],"edges":[{"from":"a","to":"b"}]\r\n}\r\n';
 const view = { version: 1, layout: 'circle', configLayout: 'auto', positions: { a: { x: 321, y: 123, source: ',' } },
   camera: { x: 100, y: 110, scale: 1.4, width: 1000, height: 680 }, ui: { details: true, focus: false } };

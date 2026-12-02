@@ -2,9 +2,15 @@
 
 [日本語](README-ja.md)
 
-**Stage 8 build, 2026-10-10 JST: SVG output is implemented and automatically verified; user device acceptance is pending.**
+**Web distribution, 2026-12-03 JST.** Extract `character-relationship-chart-web-stage10-2026-12-03.zip`.
 
 Previous-stage record: the Stage 7 implementation and automated verification build was produced on 2026-10-04 JST and adds in-page Undo/Redo. **Stage 7 was formally accepted on 2026-10-09 JST** after the user reported main Web and VS Code checks, installation of the designated Stage 7 VSIX, and a VS Code Window reload. The three distribution/archive SHA-256 values match the Stage 7 implementation record; these are not measured hashes of the installed extension files. Stages 1–6 remain complete. Extract the full ZIP and open `index.html` in a desktop browser supporting JavaScript, FileReader, ResizeObserver, dialog and Blob downloads. Keep the included files together. VS Code, Node.js, a Web server and an Internet connection are not required.
+
+## Browser and file access
+
+On Windows 11, the extracted ZIP was tested in Chrome 158.0.8127.37, Edge 158.0.4370.45 and the Playwright Firefox 142.0.1 build. The Firefox test used local file input and downloads. macOS, Linux desktop, Safari and mobile browsers remain unverified.
+
+Chrome and Edge expose the direct-save controls when the required File System Access APIs are available in the current context. The browser still decides whether each path and write is allowed. If the direct-save controls are absent or the browser refuses access, use **設定をダウンロード** and **表示データをダウンロード**. Keep both files with their matching names and check that they arrived before closing the page. See [Chrome file access and permissions](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access#security-and-permissions).
 
 The sample opens on startup. Choose **設定を開く** to read one UTF-8 `.jsonc` or `.json` file, or drop it onto the page. You may select/drop its matching display file at the same time. To load display data later, choose **表示データを開く**. The display filename must be the complete source filename plus `.view.json`, for example `cast.jsonc.view.json` for `cast.jsonc`. Files in sibling folders are never read automatically. Choose the same file again to reload changes made outside the application.
 
@@ -51,9 +57,9 @@ npm ci
 npm run build:web
 ```
 
-Open `dist/web/index.html`. `web/index.html` is a build template. esbuild is a development dependency only. The build bundles the actual shared core, `jsonc-parser`, shared UI and GUI editor; it includes no VS Code adapter. The existing extension remains in `src/` and `media/`. Dependency versions are unchanged from Stage 3.
+Open `dist/web/index.html`. The template is in `apps/web/`. esbuild bundles the shared core, UI and the browser adapter. The VS Code extension has a separate package.
 
-The distribution includes the project MIT license, `jsonc-parser`'s MIT license, and the sample JSONC. See the repository's `TESTING.md` for the tested environment and remaining limitations.
+The ZIP includes the sample JSONC, [project license](LICENSE.txt), [jsonc-parser license](jsonc-parser-LICENSE.txt), and [third-party notices](THIRD_PARTY_NOTICES.md). See the repository's `TESTING.md` for the tested environment and remaining limitations.
 
 ## Save and restore display data
 

@@ -1,7 +1,7 @@
 'use strict';
-const { parseConfig, LIMITS } = require('../packages/core/config');
-const { editConfig: editText } = require('../packages/core/edit');
-const { parseState, normalizeState, encodeState, VIEW_LIMITS } = require('../packages/core/view-state');
+const { parseConfig, LIMITS } = require('../core/config');
+const { editConfig: editText } = require('../core/edit');
+const { parseState, normalizeState, encodeState, VIEW_LIMITS } = require('../core/view-state');
 const { writableHandle, openOriginal, writeOriginal } = require('./file-access');
 const { createHistory } = require('./history');
 

@@ -23,7 +23,7 @@ async function connected(source = sample) {
   async function open() {
     await h.commands.get('characterRelationshipChart.open')(uri);
     const panel = h.created.at(-1);
-    const dom = new JSDOM('<!doctype html><body>' + fs.readFileSync(path.join(root, 'media/ui.html'), 'utf8') + '</body>', { runScripts: 'outside-only', pretendToBeVisual: true });
+    const dom = new JSDOM('<!doctype html><body>' + fs.readFileSync(path.join(root, 'packages/ui/ui.html'), 'utf8') + '</body>', { runScripts: 'outside-only', pretendToBeVisual: true });
     const w = dom.window;
     w.addEventListener('error', event => errors.push(event.error));
     w.ResizeObserver = class { observe() {} };
@@ -37,7 +37,7 @@ async function connected(source = sample) {
     w.requestAnimationFrame = fn => w.setTimeout(fn, 0);
     panel.webview.postMessage = async message => { w.dispatchEvent(new w.MessageEvent('message', { data: structuredClone(message) })); return true; };
     w.acquireVsCodeApi = () => ({ setState() {}, postMessage(message) { outgoing.push(structuredClone(message)); queue = queue.then(() => panel.receive(structuredClone(message))); } });
-    for (const file of ['packages/core/graph.js', 'media/editor.js', 'media/main.js', 'media/vscode-host.js', 'media/vscode-bootstrap.js']) w.eval(fs.readFileSync(path.join(root, file), 'utf8'));
+    for (const file of ['packages/core/graph.js', 'packages/ui/editor.js', 'packages/ui/main.js', 'packages/vscode-adapter/vscode-host.js', 'packages/vscode-adapter/vscode-bootstrap.js']) w.eval(fs.readFileSync(path.join(root, file), 'utf8'));
     current = { w, panel, dom }; await flush();
   }
   await open();

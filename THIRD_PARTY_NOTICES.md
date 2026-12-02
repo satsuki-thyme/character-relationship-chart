@@ -5,7 +5,7 @@
 JSONCの解析とコメントを保持した編集に使用します。Microsoft製、MIT License。
 ソース: https://github.com/microsoft/node-jsonc-parser
 
-VSIXには実行時コードと同ライブラリの `LICENSE.md` を同梱します。Web配布物にはバンドルされた実行コードと `jsonc-parser-LICENSE.txt` を同梱します。次の表記も保持してください。
+VSIXには実行時コードと同ライブラリの `LICENSE.md` を同梱します。Web配布物にはバンドルされた実行コード、`jsonc-parser-LICENSE.txt` とこの第三者ライセンス表記を同梱します。次の表記も保持してください。
 
 ```text
 The MIT License (MIT)

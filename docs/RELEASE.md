@@ -4,7 +4,7 @@
 
 ## 公開するソース
 
-README、LICENSE、第三者ライセンス、package.json、package-lock.json、src、media、packages/core、web、scripts、schema、examples、test、docs、TESTING.md、CHANGELOG.md、`.gitignore`、`.vscodeignore`、`.vscode/launch.json` が対象です。
+README両言語、LICENSE、第三者ライセンス、package.json、package-lock.json、packages、apps、scripts、schema、examples、test、docs、TESTING.md、CHANGELOG.md、`.gitignore`、`.vscodeignore`、`.vscode/launch.json` が対象です。
 
 `node_modules`、VSIX・ZIP、dist、verification、テスト生成物、`backup-YYYY-MM-DD-NN` 付きバックアップ、ローカル設定、認証ファイル、個人用作品は対象外です。個人データはリポジトリ外か `private/` に置いてください。`.view.json` を一律には除外していません。公開用サンプルの配置を共有する場合は `examples/` 内のものを確認して追加できます。
 
@@ -99,3 +99,26 @@ Marketplace公開は別作業です。現在のpublisherは手動VSIX配布用�
 ## 第8段階の配布（2026-10-10 JST）
 
 `dist/character-relationship-chart-web-stage8-2026-10-10.zip` と `dist/character-relationship-chart-stage8-2026-10-10.vsix` を指定配布物とする。同じmanifest 0.1.0なのでファイル名とSHA-256で識別する。VSIXにはWeb・試験・受入/実行指示・バックアップを含めない。Webは全展開してindex.htmlを開く。利用者受入は `docs/STAGE8_ACCEPTANCE.md`。GitHub/Marketplace公開・pushは今回未実施。
+
+## 第9段階の配布物（2026-12-03 JST）
+
+ルートで `npm run build:web` と `npm run package` を実行する。Webは `dist/web/` 直下の9ファイルをZIPにまとめる。VSIXの入口は `apps/vscode-extension/extension.js`。共通core・UI、VS Codeアダプター、Schema、サンプル、`jsonc-parser` とライセンスを同梱する。WebアプリとWebアダプター、検証用依存、旧入口、バックアップはVSIXの除外対象。
+
+指定名は `dist/character-relationship-chart-web-stage9-2026-12-03.zip` と `dist/character-relationship-chart-stage9-2026-12-03.vsix`。判別には版数とともにファイル名・配布SHA-256を使う。[実機確認手順](STAGE9_ACCEPTANCE.md)・[公式のVSIX作成手順](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#packaging-extensions)
+
+## 第10段階のWeb配布手順
+
+Node.js 24.14.0、npm 11.9.0とルートのlockfileを使い、新しく展開したソースで実行する。ZIPスクリプトはNode.jsの `node:zlib.crc32` を使用する。
+
+```powershell
+npm ci
+npm run build:web
+node scripts/package-web.js dist/web dist/character-relationship-chart-web-stage10-2026-12-03.zip
+Get-FileHash dist/character-relationship-chart-web-stage10-2026-12-03.zip -Algorithm SHA256
+```
+
+ZIPは既存の同名ファイルへの上書きを拒否する。別フォルダーのビルドを固める場合は 第1引数にビルド先、第2引数にZIPパスを指定する。スクリプトは10ファイルだけをZIP直下に固定順序・固定時刻で格納し、開発依存、VS Codeソース、試験・管理資料、バックアップ、作品データを収録対象から外す。ZIPの直下に `index.html` と両言語READMEがあることを確認する。`LICENSE.txt`、`jsonc-parser-LICENSE.txt`、`THIRD_PARTY_NOTICES.md` を再配布時にも同梱する。
+
+配布ZIPを別フォルダーにすべて展開し、検証済み環境でオフライン起動、設定と表示の再読込、編集・履歴、SVGを確認する。直接保存を使える環境とダウンロードを使う環境は [検証記録](../TESTING.md) と両言語のWeb READMEを参照する。
+
+Webの配布対象は上記ZIPと `dist/character-relationship-chart-stage10-2026-12-03-SHA256SUMS.txt`。VS Codeは第9段階の `dist/character-relationship-chart-stage9-2026-12-03.vsix` を使う。公開指示を受けた後に、公開先・公開範囲・掲載文面を確定し、添付後に利用者と同じ経路からZIPを取得してハッシュを照合する。

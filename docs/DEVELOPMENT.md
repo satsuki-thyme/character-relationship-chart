@@ -19,25 +19,13 @@ VS Codeでプロジェクトフォルダを開いてF5を押すと、`.vscode/la
 
 | パス | 責務・依存 |
 | --- | --- |
-| `packages/core/config.js` | JSONC解析・検証・表示用データへの正規化。`jsonc-parser` に依存、VS Code非依存 |
-| `packages/core/edit.js` | コメントをできるだけ保ったデータ編集。`config.js`、`jsonc-parser` に依存 |
-| `packages/core/graph.js` | 配置・線の経路・領域計算。VS Code／DOM非依存、CommonJSとブラウザ双方で読める |
-| `media/main.js` | SVG描画、操作、検索、表示状態。`RelationsUi(host)` へ注入した共通ホストとDOMに依存 |
-| `media/editor.js` | GUIフォーム、入力保持、編集要求。DOMと共通ホストに依存 |
-| `media/style.css`、`media/ui.html` | 環境共通の表示・画面構造。共通テーマ変数と既定色を使用 |
-| `media/vscode-host.js` | 共通ホスト契約と既存VS Codeメッセージの変換・購読・編集応答管理 |
-| `media/vscode-bootstrap.js`、`media/vscode-theme.css` | VS Code APIの取得・UI起動、テーマ変数の対応付け |
-| `src/extension.js` | コマンド、診断、Webviewメッセージ、VS Code編集API、ファイル監視 |
-| `packages/core/view-state.js` | 表示データの検証・読込・JSON変換。ホスト非依存 |
-| `packages/core/index.js` | 共通コアの公開入口。契約は [core/README-ja.md](../packages/core/README-ja.md) |
-| `src/storage.js` | 表示データのファイル入出力・保存順序・競合保護。検証はcoreへ委譲 |
-| `src/config.js`、`src/edit.js`、`media/graph.js` | 既存CommonJS呼び出し側の互換入口 |
-| `src/webview.js` | 共有HTMLの組込みとCSP・資産URIの生成。Node.jsのcrypto/fs/pathを使う |
-| `schema/` | 本体と表示データのJSON Schema |
-| `examples/` | 作品固有の情報を含めない公開用サンプル |
-| `test/` | Node.js標準テスト。VS Code連携部分は模擬API |
-| `web/` | Webの読込・メモリー編集・明示保存・ダウンロード・起動。通常読込はFileReader、直接保存はfile-access.jsのハンドル・生バイト比較 |
-| `scripts/build-web.js` | HTMLの組込み・ブラウザ用バンドル・配布ファイルの生成 |
+| `packages/core/` | 共通のJSONC、表示データ、配置・経路計算。入口は `index.js`。[coreの契約](../packages/core/README-ja.md) |
+| `packages/ui/` | 共通HTML・CSS、SVG描画・操作・エディター。注入されたホストとDOMに依存 |
+| `packages/vscode-adapter/` | VS Codeコマンド・文書・診断、ファイル保存・監視、Webviewとテーマ |
+| `packages/web-adapter/` | ファイル読込・保存・ダウンロード、競合保護、メモリー上のUndo/Redo |
+| `apps/vscode-extension/extension.js` | ルートmanifestが指定するVS Code起動入口。F5もルートを使う |
+| `apps/web/`・`scripts/build-web.js` | Web起動と配布資料、共有HTMLの組み込み・ブラウザ向けバンドル |
+| `schema/`・`examples/`・`test/` | JSON Schema、公開サンプル、試験 |
 
 外部CDN、Webサーバー、クラウドDB、環境変数、固定のPCパスは実行時に不要です。テストにある `/work/` などのパスは模擬ファイルシステム用です。
 
@@ -53,9 +41,9 @@ VS Codeでプロジェクトフォルダを開いてF5を押すと、`.vscode/la
 | 内部移行用Webviewの型 | `characterRelationshipChart.preview` |
 | 診断コレクション | `character-relationship-chart` |
 
-初回公開版0.1.0では公開名称に合わせて拡張ID・コマンド・Webview・診断名を変更しました。旧IDのエイリアスは登録しません。manifestのコマンド／メニュー／activationEventsと、`src/extension.js` の登録先を一致させてください。
+初回公開版0.1.0では公開名称に合わせて拡張ID・コマンド・Webview・診断名を変更しました。旧IDのエイリアスは登録しません。manifestのコマンド／メニュー／activationEventsと、`packages/vscode-adapter/extension.js` の登録先を一致させてください。
 
-拡張IDが異なる版は内部保存領域を共有しません。旧版の配置は旧ID側で `.view.json` へ保存してから切り替えます。設定と表示ファイルの仕様は変更していません。キーバインドを変更し、相関図タブを開き直す手順は [README](../README.md#拡張機能の識別子と旧版からの切り替え) にあります。内部保存領域の扱いは [VS CodeのExtensionContext](https://code.visualstudio.com/api/references/vscode-api#ExtensionContext) を参照してください。
+拡張IDが異なる版は内部保存領域を共有しません。旧版の配置は旧ID側で `.view.json` へ保存してから切り替えます。設定と表示ファイルの仕様は変更していません。キーバインドを変更し、相関図タブを開き直す手順は [README](../README-ja.md#拡張機能の識別子と旧版からの切り替え) にあります。内部保存領域の扱いは [VS CodeのExtensionContext](https://code.visualstudio.com/api/references/vscode-api#ExtensionContext) を参照してください。
 
 `local` は手動VSIX配布用のpublisherです。Marketplace公開には実在するpublisherの登録が必要です。その際もpublisher変更による拡張IDの切り替えを案内してください。現在のVSIX作成・手動インストールにトークンは不要です。
 
@@ -223,3 +211,11 @@ npm run package
 jsdom / Playwright / Chromiumは従来どおり検証専用の環境から供給し、実行時依存へ追加しない。ブラウザの実行ファイル等は既存 `CRC_BROWSER_EXECUTABLE` / `CRC_BROWSER_ARGS`、保存済みビルドの試験には `CRC_WEB_DIR`、画像保存には `CRC_CAPTURE_DIR` を使える。過去の件数と混同せず、今回の結果は `TESTING.md` を参照。
 
 出力の公式根拠: [HTML download処理](https://html.spec.whatwg.org/multipage/links.html#downloading-resources)、[File APIのBlob URL生成・解放](https://www.w3.org/TR/FileAPI/#creating-revoking)、[XMLSerializer](https://developer.mozilla.org/en-US/docs/Web/API/XMLSerializer/serializeToString)。2026-10-10 JST参照。アプリの案内はダウンロード開始までとし、完了・中止の確定をしない。
+
+## 第9段階の回帰検証
+
+第8段階のコマンドに加え、構成移動で入口が変わったWeb・共有UI・VS Code連携について、`test/*-browser-check.js` を対象に既存ブラウザ試験を実行する。`test/web-*-native-check.js` と `test/web-native-file-check.js` のネイティブAPI結果は権限許可と拒否を区別する。展開したWeb ZIPはオフラインで、VSIXは隔離したExtension Hostで確認する。配布物の実機手順は [第9段階の確認手順](STAGE9_ACCEPTANCE.md)。
+
+## 第10段階の配布検証
+
+`npm ci` と `npm run build:web` を新しい2か所の作業コピーで実行し、生成ファイルごとのSHA-256とZIP全体のSHA-256を比較する。`scripts/package-web.js` が指定ファイルだけを固定順序・固定タイムスタンプで格納する。作業用の依存やブラウザは製品の依存から分ける。既存VSIXの実行コード・依存が同一の場合は第9段階の実Extension Host結果を引き継ぐ。手順は [配布ガイド](RELEASE.md#第10段階のweb配布手順)。

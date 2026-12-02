@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), { createRequire } = require('node:module');
+const { pathToFileURL } = require('node:url');
 const base = path.resolve(__dirname, '../..');
 function harness() {
   const commands = new Map(), documents = new Map(), files = new Map(), messages = [], created = [], warnings = [], infos = [];
@@ -36,12 +37,24 @@ function harness() {
     window:{showErrorMessage:async m=>errors.push(m),showInformationMessage:async m=>infos.push(m),showWarningMessage:async m=>warnings.push(m),
       showOpenDialog:async()=>[],showSaveDialog:async()=>selections.shift(),showTextDocument:async doc=>{vscode.window.activeTextEditor={document:doc};return {};},createWebviewPanel:panel,
       registerWebviewPanelSerializer:(id,serializer)=>{serializers.set(id,serializer);return {dispose(){serializers.delete(id);}};}}};
-  const context={extensionUri:Uri.parse('file://'+base),subscriptions:[],workspaceState:{keys:()=>[...states.keys()],get:(k,d)=>states.get(k)||d,update:async(k,v)=>{stateWrites.push({key:k,value:v});if(v===undefined)states.delete(k);else states.set(k,structuredClone(v));}}};
-  const module={exports:{}};const realRequire=createRequire(path.join(base,'src/extension.js'));
-  new Function('require','module','exports',fs.readFileSync(path.join(base,'src/extension.js'),'utf8'))(id=>id==='vscode'?vscode:realRequire(id),module,module.exports);
-  module.exports.activate(context);
+  const context={extensionUri:Uri.parse(pathToFileURL(base).href),subscriptions:[],workspaceState:{keys:()=>[...states.keys()],get:(k,d)=>states.get(k)||d,update:async(k,v)=>{stateWrites.push({key:k,value:v});if(v===undefined)states.delete(k);else states.set(k,structuredClone(v));}}};
+  const entry = path.resolve(base, require('../../package.json').main);
+  const adapter = path.join(base, 'packages/vscode-adapter/extension.js');
+  function load(file) {
+    const module = { exports: {} };
+    const realRequire = createRequire(file);
+    const resolve = id => {
+      if (id === 'vscode') return vscode;
+      if (realRequire.resolve(id) === adapter) return load(adapter);
+      return realRequire(id);
+    };
+    new Function('require', 'module', 'exports', fs.readFileSync(file, 'utf8'))(resolve, module, module.exports);
+    return module.exports;
+  }
+  const extension = load(entry);
+  extension.activate(context);
   files.set(Uri.joinPath(context.extensionUri,'examples','characters.relations.jsonc').toString(),fs.readFileSync(path.join(base,'examples/characters.relations.jsonc')));
-  const dispose=async()=>{for(const s of [...context.subscriptions].reverse())s.dispose();await module.exports.deactivate();};
+  const dispose=async()=>{for(const s of [...context.subscriptions].reverse())s.dispose();await extension.deactivate();};
   return {vscode,Uri,commands,document,created,messages,errors,infos,selections,files,diag,changed,renamed,states,stateWrites,watchers,diagnosticNames,serializers,dispose};
 }
 module.exports = { harness };

@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const { createWebHost } = require('../web/host');
-const { supportsDirectSave } = require('../web/file-access');
+const { createWebHost } = require('../packages/web-adapter/host');
+const { supportsDirectSave } = require('../packages/web-adapter/file-access');
 const { parseConfig } = require('../packages/core/config');
 const source = '\uFEFF{\r\n\t// 残すコメント\r\n\t"title": "元の図",\r\n\t"groups": [{"id":"g1","label":"One"},{"id":"g2","label":"Two"}],\r\n\t"nodes": [{"id":"a","label":"A","groups":["g1","g2"]},{"id":"b","label":"B"}],\r\n\t"edges": [{"from":"a","to":"b","label":"Link"}]\r\n}\r\n';
 const namedError = name => Object.assign(new Error(name), { name });

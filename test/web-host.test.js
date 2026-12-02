@@ -1,6 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const { createWebHost } = require('../web/host');
+const { createWebHost } = require('../packages/web-adapter/host');
 const { parseConfig, LIMITS } = require('../packages/core/config');
 const { VIEW_LIMITS } = require('../packages/core/view-state');
 const source = '{ // comment\n"nodes":[{"id":"a","label":"A"}],"edges":[]}';

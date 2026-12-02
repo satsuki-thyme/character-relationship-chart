@@ -1,5 +1,5 @@
 'use strict';
-const { LIMITS } = require('../packages/core/config');
+const { LIMITS } = require('../core/config');
 
 // Local-file handles and permission checks never enter the shared core/UI.
 function supportsDirectSave(scope = globalThis) {

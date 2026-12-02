@@ -3,14 +3,14 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { JSDOM } = require('jsdom');
-const { createWebHost } = require('../web/host');
+const { createWebHost } = require('../packages/web-adapter/host');
 const { parseConfig } = require('../packages/core/config');
 const { parseState } = require('../packages/core/view-state');
 const root = path.resolve(__dirname, '..');
 const sample = fs.readFileSync(path.join(root, 'examples/characters.relations.jsonc'), 'utf8');
 const tick = () => new Promise(resolve => setTimeout(resolve, 25));
 function fixture() {
-  const dom = new JSDOM('<!doctype html><body>' + fs.readFileSync(path.join(root, 'media/ui.html'), 'utf8') + '</body>', { runScripts: 'outside-only', pretendToBeVisual: true });
+  const dom = new JSDOM('<!doctype html><body>' + fs.readFileSync(path.join(root, 'packages/ui/ui.html'), 'utf8') + '</body>', { runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window, errors = [], captures = new Set();
   w.addEventListener('error', event => errors.push(event.error));
   w.ResizeObserver = class { observe() {} };
@@ -21,7 +21,7 @@ function fixture() {
   w.SVGElement.prototype.hasPointerCapture = id => captures.has(id);
   w.SVGElement.prototype.releasePointerCapture = id => captures.delete(id);
   w.requestAnimationFrame = callback => w.setTimeout(callback, 0);
-  for (const file of ['packages/core/graph.js', 'media/editor.js', 'media/main.js']) w.eval(fs.readFileSync(path.join(root, file), 'utf8'));
+  for (const file of ['packages/core/graph.js', 'packages/ui/editor.js', 'packages/ui/main.js']) w.eval(fs.readFileSync(path.join(root, file), 'utf8'));
   const $ = id => w.document.getElementById(id), nodes = () => [...w.document.querySelectorAll('.node')];
   const positions = () => nodes().map(node => node.getAttribute('transform'));
   const pointer = (target, type, x = 200, y = 200, id = 1) => {

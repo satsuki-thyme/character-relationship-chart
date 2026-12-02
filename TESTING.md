@@ -1,5 +1,76 @@
 # 検証結果と実機確認手順
 
+## 第10段階・Web配布の正式確認（2026-12-03 JST）
+
+Windows 11 26H2（26300.10075）を今回の検証済み配布環境とする。ZIPを全展開し、同梱 `index.html` をファイルURLで開いた。Playwright 1.56.1を使用し、Chrome・Edgeはインストール済みブラウザ、Firefox・WebKitはPlaywright同梱ビルド。
+
+| 環境 | ローカル利用・出力 | 直接保存 |
+| --- | --- | --- |
+| Chrome 158.0.8127.37 | オフライン設定下で合格 | 実ファイルハンドルで許可・拒否を検証。設定と表示データの書込・再読込、外部変更での設定保存停止、拒否時の元ファイル保持と両ダウンロードを確認 |
+| Edge 158.0.4370.45 | オフライン設定下で合格 | APIとボタン表示を確認。設定・表示の模擬ハンドル12操作群で正常系、拒否・競合・書込失敗・結果不明と実ダウンロードを確認。ネイティブ書込は未確認 |
+| Firefox 142.0.1（Playwright版） | オフライン設定下で合格 | 元ファイル用ピッカーAPIがなく、直接保存ボタンは非表示。設定・表示・SVGを実ダウンロード |
+| WebKit 26.0（Playwright版） | オフライン模擬の初回ナビゲーションで内部エラー。HTTP(S)を遮断する別試験でファイルURLの全操作は合格、外部リクエスト0件 | ピッカーAPI未提供。Safari実機の確認は別途必要 |
+
+ブラウザ共通の試験では、起動・スタイル、ファイル選択による設定と表示データの読込、GUI編集・Undo/Redo、コメント付き設定・配置・日本語SVGの実ダウンロード、再読込による配置復元、不正データでの保持まで確認した。合格4プロファイルでページエラー・HTTP(S)リクエストはいずれも0件。
+
+Chromeのネイティブ書込は一時プロファイルで許可・拒否を設定し、選択だけをCDPドロップで取得した実ファイルハンドルに差し替えた。書込権限・読込・書込・照合はブラウザの実API。標準ピッカーを含めた一連の代理操作は完走できなかった。Dropbox同期フォルダーでの試行では一度、実ファイルへの保存結果を確認できず停止し、元のバイトを保持した。Dropbox同期の対象外の検証用フォルダーで成功・再読込・外部変更停止と拒否時の保護を確認した。新規表示ファイルのネイティブ保存ピッカー、Edgeのネイティブ書込、一般配布版Firefoxの実機、macOS・Linuxデスクトップ・Safari・モバイルは未確認。
+
+| 自動試験・配布物 | 結果 |
+| --- | --- |
+| 構文、Node、DOM | `npm run check`、`node --check scripts/package-web.js`、`npm test` 136件、`npm run test:web` 19件に合格。共有UI DOM・Chromeの第9段階結果も実行コード一致を根拠に引き継いだ |
+| 再現性 | Node.js 24.14.0／npm 11.9.0の2作業コピーで `npm ci` とWebビルドを独立実施。10ファイルと固定メタデータのZIPがバイト一致。同名ZIP、必須ファイル欠落、余分なビルド出力の除外も確認 |
+| ライセンスと除外 | 展開ZIPとビルド出力10件を照合。MIT 2件、第三者表示、例題を収録し、VS Codeコード、開発依存、試験・管理資料とバックアップを収録対象から除いた |
+| VSIX | `npm run package` で比較用52件を生成。第9段階指定VSIXとの差分は両言語READMEと第三者表示の3件。manifestと全実行コードがバイト一致し、指定VSIXの実Extension Host結果を引き継いだ |
+
+原ログは `verification/stage10/`。正式判定と配布SHA-256は [第10段階変更明細](change-details/character-relationship-chart-stage10-distribution-2026-12-03-ja.md)。
+
+## 第9段階・構成移動と配布物の回帰（2026-12-03 JST）
+
+Windows 11 26H2（26300.10075）、Node.js 24.14.0、npm 11.9.0、Chrome 158.0.8127.37、VS Code 1.149.0（Electron 43.8.13）で確認。試験はlockfileによる一時コピーへの `npm ci`、jsdom 26.1.0、Playwright 1.56.1 を使用。原ログは `verification/stage9/`。
+
+| 検証 | 結果 |
+| --- | --- |
+| `npm run check` / `npm test` | 構文18ファイル、Node 136件すべて合格。解析・編集・Schema・保存失敗・競合・履歴・SVGを含む |
+| `npm run test:web` と共有UI/回帰DOM | Web19件、共有UI等を合わせて46件。Web19件は46件の内数 |
+| 既存Chrome試験 | 通常UI 8、設定保存5、表示保存7、第6段階共有UI3、VS Code再表示3、履歴7、SVG11の計44操作群。直接保存の成功・競合・失敗は模擬ハンドル。VS Code再表示の3群も模擬APIと実Chrome |
+| `npm run build:web` / `npm run package` | esbuild 0.28.2 / vsce 4.0.0で成功。Web ZIP 9件、VSIX 52件（extension配下50件）。配布物を展開し、全ファイルを生成物またはソースと照合した。READMEのリンクはvsceが変換 |
+| 配布Web ZIP・オフライン | 展開先 `file:` でChromeをオフラインに設定。編集・Undo/Redo、配置・コメントを含む実ダウンロードと再読込、日本語SVGと検索・ズーム、狭幅・キーボード・取消を確認。HTTP(S)リクエスト・ページエラー0件 |
+| 指定VSIX・実Extension Host | 一時プロファイルへの導入先50件を照合し、Windowリロード後に起動。GUI編集でコメント保持、テキストタブのUndo・保存、6人の配置保存と再読込、日本語・矢印を含むSVG保存に成功。VS Codeの簡易保存ダイアログを使用 |
+
+WebネイティブAPIはヘッドレスChromeで別に試行した。Windowsの一時フォルダーに置いた設定ファイルの取得では `SecurityError`、表示データ試験ではタイムアウト。公開サンプル専用の作業フォルダーに移して再試行したが、Webのネイティブ書込成功までは確認できなかった。Chromeのネイティブ保存成功、他OS、Firefox・Safari、VS Code 1.85実機、普段のプロファイルでの導入は未確認。配布物の確認手順と検証対象は [第9段階受入](docs/STAGE9_ACCEPTANCE.md)、保全と反映は [変更明細](change-details/character-relationship-chart-stage9-implementation-2026-12-03-ja.md)。
+
+## 第8段階・Windows代理確認と正式受入（2026-12-03 JST）
+
+**正式完了。** 利用者の承認に基づき、CodexのWindows代理確認を受入証拠に採用した。指定Web ZIP使用、指定VSIX導入・導入後のウィンドウリロード、確認1〜4がすべて合格。下の2節は、それぞれの検証時点の記録。
+
+| 追加した操作 | 結果 | 環境と原ログ |
+| --- | --- | --- |
+| 確認1のChromeダウンロード履歴と保存先 | 履歴の保存先と実ファイルが一致。 | Windows 26H2（26300.10075）／Chrome 158.0.8127.37。[原ログ](verification/stage8/2026-12-03-windows/acceptance/chrome-location-result.json) |
+| 確認3のChrome保存ダイアログでの取消 | 取消後も図・履歴を保持。新規ファイルなし。 | 同上。[原ログ](verification/stage8/2026-12-03-windows/acceptance/chrome-result.json) |
+| 確認4のVS CodeのWindows標準保存ダイアログ | SVGの6人・8関係・矢印・日本語・表示座標を確認。 | Windows 26H2（26300.10075）／VS Code 1.149.0（Electron 43.8.13）。[原ログ](verification/stage8/2026-12-03-windows/acceptance/native-vscode-result.json) |
+
+以上の追加操作はCodexが隔離プロファイルで実施した。既存の合格項目は記録を照合して採用した。配布物のSHA-256は再照合して一致した。操作環境と証拠の一覧は [記入票](docs/STAGE8_PHYSICAL_DEVICE_CHECK.md)、判定は [正式完了記録](change-details/character-relationship-chart-stage8-completed-2026-12-03-ja.md)。
+
+## 第8段階・Codex引き継ぎとWindows追加検証（2026-12-03 JST）
+
+**実装・検証済み／実機確認待ち。** Webの確認1〜3とVS Codeの確認4を自動操作で確認した。利用者記入票の4項目は未受領。2026-10-10の結果と原ログは下の節に保持する。
+
+環境はWindowsビルド26300.10075（26H2）、Chrome 158.0.8127.37、VS Code 1.148.0（`661626d0e72f97806550790a98fb87116c9db825`、Electron 43.8.10）。対象は`dist/`の指定Web ZIP・VSIX。受入操作で改修を要する不具合は再現しなかったため、配布物は指定版を使用した。
+
+| 検証 | 結果と範囲 |
+| --- | --- |
+| 配布物・ソース照合 | SHA-256一覧とZIP／VSIXの実測値が一致。VSIXは53ファイルで50ファイルがソース／ローカル依存とバイト一致。READMEの差分はvsceのリンク変換。manifestは`local.character-relationship-chart`、`0.1.0`、コマンド3件、実行時依存は`jsonc-parser@3.3.1`。Webは9ファイルのうちCSS・HTML等8件を現行ソースと照合。`app.js`は同一ZIPに対する10月の独立ビルド結果を再利用。|
+| Node SVGホスト試験 | VS Code内蔵Node 24.22.1で`node --test test/web-svg.test.js`相当を実行し4件合格。模擬ダウンロードによる失敗、未反映入力、Redo、競合停止の保持。|
+| Windows Chrome・確認1 | 展開ZIPを`file:`でオフライン起動。実ダウンロードしたSVGを別タブで開いた。日本語、関係線・矢印の参照、移動後の座標、検索とズームにかかわらない全図の出力を確認。ページ例外・HTTP(S)要求は0件。|
+| Windows Chrome・確認2 | GUI編集・Undo・Redo後のSVGを照合。SVG出力前後で未保存状態とRedoを比較。設定JSONCと表示データを実際に別ファイルでダウンロードし、コメント・配置・編集後のタイトルを再読込で確認。|
+| Windows Chrome・確認3 | 320／390／768 pxでTab・Enter・Esc、メニューのフォーカス復帰、閉じる確認の「戻る」による入力保持を確認。DevTools Protocolでダウンロードを中止し、図・履歴が保持され再試行できることを確認。|
+| Windows VS Code・確認4 | GUIのタイトル変更がコメント・整形を保持して保存され、設定テキストタブでCtrl+Z→Ctrl+Sするとファイルのバイト列が元に戻った。人物をドラッグすると、6人分の座標が別の表示ファイルに自動保存された。図を閉じて開き直し、6人の座標が一致した。VS Codeの簡易保存ダイアログ経由で書いたSVGに6人・8関係・矢印・日本語・現在の座標が含まれた。|
+
+Chromeは一時プロファイル、VS Codeは一時ワークスペース・ユーザーデータ・拡張ディレクトリ・共有データを分離して実行。VSIX導入先のmanifestと内容51ファイルを照合した。OSの保存先選択ダイアログやブラウザのダウンロード画面で利用者が中止する操作、普段のプロファイルでの体感、macOSや他ブラウザは今回の結果の範囲外。確認1〜4の操作と記入先は[受入条件](docs/STAGE8_ACCEPTANCE.md)と[記入票](docs/STAGE8_PHYSICAL_DEVICE_CHECK.md)を参照。
+
+今回の原ログはローカルの `verification/stage8/2026-12-03-windows`。配布物照合、環境、変更明細は[引き継ぎ記録](change-details/character-relationship-chart-stage8-windows-verification-2026-12-03-ja.md)を参照。
+
+
 ## 第8段階・実装と自動検証（2026-10-10 JST）
 
 **実装・自動検証済み／実機確認待ち。** 第1〜7段階の完了を維持する。対象配布物と必須4項目は `docs/STAGE8_ACCEPTANCE.md`、記入先は `docs/STAGE8_PHYSICAL_DEVICE_CHECK.md`。

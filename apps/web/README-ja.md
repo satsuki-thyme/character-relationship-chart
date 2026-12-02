@@ -2,9 +2,15 @@
 
 [English](README.md)
 
-**第8段階版（2026-10-10 JST）: SVG出力を実装・自動検証済み。利用者の実機確認は未受領です。**
+**Web配布版（2026-12-03 JST）。** 展開するZIPは `character-relationship-chart-web-stage10-2026-12-03.zip` です。
 
 前段階の記録: 第7段階のWeb配布物は2026-10-04 JSTの実装・自動検証版で、**第7段階は2026-10-09 JSTに正式受入完了**しました。ページ内Undo/Redoを提供します。Web受入1〜5、VS Code受入6、指定VSIX導入・Windowリロードの利用者報告を照合済み。配布物3件のSHA-256は実装記録と一致しますがインストール先の実測ハッシュは未取得です。第1〜6段階は完了済みです。配布ZIPをすべて展開し、JavaScript・FileReader・ResizeObserver・dialog・Blobダウンロードに対応したデスクトップブラウザで `index.html` を開きます。同梱ファイルは一緒に置いてください。利用にVS Code、Node.js、Webサーバー、インターネット接続は不要です。
+
+## 対応環境とファイルの保存
+
+Windows 11ではChrome 158.0.8127.37、Edge 158.0.4370.45、Playwright版Firefox 142.0.1で展開ZIPを確認しました。Firefoxではローカル読込とダウンロードを使います。macOS・Linuxのデスクトップ環境、Safari、モバイルブラウザは未確認です。
+
+ChromeとEdgeでは、このページで必要なFile System Access APIが使える場合に直接保存ボタンが表示されます。保存先や書き込みの許可はブラウザが判断します。直接保存ボタンが表示されない場合やアクセスが拒否された場合は、**設定をダウンロード** と **表示データをダウンロード** を使ってください。対応するファイル名で両方を保存し、ページを閉じる前に保存先を確認してください。 [Chromeのファイルアクセスと権限](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access#security-and-permissions)
 
 起動時にはサンプルが表示されます。**設定を開く**でUTF-8の `.jsonc` または `.json` を1つ選択するか、画面へドロップしてください。対応する表示データを同時に選択・ドロップすることもできます。後から読み込む場合は **表示データを開く** を使います。表示データの名前は設定ファイルの完全な名前に `.view.json` を付けたものです。例: `cast.jsonc` と `cast.jsonc.view.json`。同じフォルダーのファイルを自動で読み取ることはありません。外部で編集した内容は同じファイルをもう一度選択して読み直します。
 
@@ -56,9 +62,9 @@ npm ci
 npm run build:web
 ```
 
-生成された `dist/web/index.html` を開いてください。`web/index.html` はビルド用テンプレートです。esbuildは開発時だけ使用します。実際の共通コア、`jsonc-parser`、共有UIとGUIエディターをまとめ、VS Codeアダプターは含めません。既存の拡張は `src/` と `media/` に維持しています。依存の版数は第3段階から変更していません。
+生成された `dist/web/index.html` を開いてください。テンプレートは `apps/web/` にあります。esbuildで共通コア、共有UIとブラウザ用アダプターを束ねます。VS Codeの拡張は別の配布物です。
 
-配布物にはプロジェクトと `jsonc-parser` のMITライセンス、サンプルJSONCを同梱します。検証環境と未確認事項はリポジトリの `TESTING.md` を参照してください。
+配布ZIPにはサンプルJSONC、[プロジェクトのライセンス](LICENSE.txt)、[jsonc-parserのライセンス](jsonc-parser-LICENSE.txt)、[第三者ライセンス表記](THIRD_PARTY_NOTICES.md)を同梱します。検証環境と未確認事項はリポジトリの `TESTING.md` を参照してください。
 
 ## 表示データを保存・復元する
 

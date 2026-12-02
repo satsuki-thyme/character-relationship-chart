@@ -4,10 +4,10 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const { JSDOM } = require('jsdom');
 const { harness } = require('./helpers/vscode-harness');
-const { parseConfig } = require('../src/config');
+const { parseConfig } = require('../packages/core/config');
 const base = path.resolve(__dirname, '..');
 function dom() {
-  const result = new JSDOM('<!doctype html><html><body>' + fs.readFileSync(path.join(base, 'media/ui.html'), 'utf8') + '</body></html>', { runScripts: 'outside-only', pretendToBeVisual: true });
+  const result = new JSDOM('<!doctype html><html><body>' + fs.readFileSync(path.join(base, 'packages/ui/ui.html'), 'utf8') + '</body></html>', { runScripts: 'outside-only', pretendToBeVisual: true });
   const w = result.window;
   w.ResizeObserver = class { observe() {} };
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -15,7 +15,7 @@ function dom() {
   w.SVGElement.prototype.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, width: 1000, height: 680 });
   w.SVGElement.prototype.hasPointerCapture = () => false;
   w.requestAnimationFrame = callback => w.setTimeout(callback, 0);
-  for (const file of ['packages/core/graph.js', 'media/editor.js', 'media/main.js']) w.eval(fs.readFileSync(path.join(base, file), 'utf8'));
+  for (const file of ['packages/core/graph.js', 'packages/ui/editor.js', 'packages/ui/main.js']) w.eval(fs.readFileSync(path.join(base, file), 'utf8'));
   w.SVGElement.prototype.setPointerCapture = function () {};
   w.SVGElement.prototype.releasePointerCapture = function () {};
   return result;
@@ -38,7 +38,7 @@ async function connected(source = text) {
   w.addEventListener('error', event => errors.push(event.error));
   panel.webview.postMessage = async message => { w.dispatchEvent(new w.MessageEvent('message', { data: structuredClone(message) })); return true; };
   w.acquireVsCodeApi = () => { acquired++; return { setState: value => states.push(value), postMessage: message => { const copy = structuredClone(message); queue = queue.then(() => panel.receive(copy)); } }; };
-  for (const file of ['vscode-host.js', 'vscode-bootstrap.js']) w.eval(fs.readFileSync(path.join(base, 'media', file), 'utf8'));
+  for (const file of ['vscode-host.js', 'vscode-bootstrap.js']) w.eval(fs.readFileSync(path.join(base, 'packages/vscode-adapter', file), 'utf8'));
   const flush = async () => { await queue; await turn(); };
   await flush();
   return { ...ui(result), h, result, w, doc, panel, errors, states, acquired, flush, async close() { w.dispatchEvent(new w.Event('pagehide')); result.window.close(); await h.dispose(); } };

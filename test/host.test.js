@@ -1,9 +1,9 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const createHost = require('../media/vscode-host');
+const createHost = require('../packages/vscode-adapter/vscode-host');
 const { harness } = require('./helpers/vscode-harness');
-const { getHtml } = require('../src/webview');
+const { getHtml } = require('../packages/vscode-adapter/webview');
 const empty = { nodes: [], edges: [] };
 function fixture(post) {
   const events = new EventTarget(), sent = [], states = [];
@@ -58,12 +58,12 @@ test('synchronous replies, send failures, and disposal settle pending edits', as
 test('shared UI modules can be loaded without a VS Code API and start only with an injected host', () => {
   const context = { window: {} }; vm.createContext(context);
   for (const file of ['main.js', 'editor.js']) {
-    const source = fs.readFileSync(path.join(__dirname, '../media', file), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '../packages/ui', file), 'utf8');
     assert.doesNotMatch(source, /acquireVsCodeApi|postMessage|addEventListener\(['"]message|setState\(/);
     vm.runInContext(source, context);
   }
   assert.equal(typeof context.window.RelationsUi, 'function'); assert.equal(typeof context.window.RelationsEditor, 'function');
-  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../media/style.css'), 'utf8'), /--vscode-/);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../packages/ui/style.css'), 'utf8'), /--vscode-/);
 });
 test('Webview composition supplies nonce-protected adapter scripts and local shared markup', () => {
   const Uri = { joinPath: (_, ...parts) => ({ toString: () => 'https://local.test/' + parts.join('/') }) };
@@ -73,7 +73,7 @@ test('Webview composition supplies nonce-protected adapter scripts and local sha
   assert.deepEqual(scripts.map(match => path.basename(match[2])), ['graph.js', 'editor.js', 'main.js', 'vscode-host.js', 'vscode-bootstrap.js']);
   assert.equal(new Set(scripts.map(match => match[1])).size, 1);
   assert.ok(html.includes(`script-src &#39;nonce-${scripts[0][1]}&#39;`)); assert.doesNotMatch(html, /unsafe-inline/);
-  assert.ok(html.includes(fs.readFileSync(path.join(__dirname, '../media/ui.html'), 'utf8')));
+  assert.ok(html.includes(fs.readFileSync(path.join(__dirname, '../packages/ui/ui.html'), 'utf8')));
   assert.match(html, /vscode-theme\.css/);
   assert.equal(new URL(scripts[0][2]).pathname, '/packages/core/graph.js');
   for (const match of scripts) assert.ok(fs.existsSync(path.join(__dirname, '..', new URL(match[2]).pathname)));

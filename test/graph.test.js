@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const G=require('../media/graph');
+const G=require('../packages/core/graph');
 const fixture={nodes:[{id:'a',label:'A'},{id:'b',label:'B'},{id:'c',label:'C'}],edges:[{index:0,from:'a',to:'b',arrow:'forward'},{index:1,from:'b',to:'a',arrow:'forward'},{index:2,from:'a',to:'a',arrow:'both'}]};
 test('layout is deterministic and does not mutate configuration',()=>{
   const before=JSON.stringify(fixture); const a=G.layout(fixture,'auto'),b=G.layout(fixture,'auto');

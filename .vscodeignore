@@ -4,7 +4,11 @@ node_modules/**
 
 test/**
 scripts/**
+src/**
+media/**
 web/**
+apps/web/**
+packages/web-adapter/**
 prompt/**
 .vscode/**
 .github/**

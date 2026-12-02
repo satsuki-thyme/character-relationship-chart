@@ -1,6 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const { createWebHost } = require('../web/host');
+const { createWebHost } = require('../packages/web-adapter/host');
 const source = '{// retained\n"nodes":[{"id":"a","label":"A"}],"edges":[]}';
 const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>人物 &amp; 関係</text></svg>';
 const file = (name, text) => ({ name, text, size: Buffer.byteLength(text) });

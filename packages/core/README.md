@@ -25,6 +25,6 @@ if (!result.issues.length) {
 
 The data format remains version 1 with the existing `nodes`, `groups`, and `edges` keys. See [DATA_FORMAT.md](../../docs/DATA_FORMAT.md) for field and operation constraints. Hosts remain responsible for file selection, reading/writing bytes, document revisions, conflict detection, Undo and presentation of errors.
 
-The package entry is CommonJS. The Web build bundles the parsing, editing and view-state modules with the published ESM entry of `jsonc-parser`; see [the Web editor](../../web/README.md). `graph.js` also supports direct script loading as `globalThis.RelationsGraph`, which the current shared UI uses. `media/graph.js`, `src/config.js`, and `src/edit.js` are compatibility entry points for existing CommonJS callers.
+The package entry is CommonJS. The Web build bundles the parsing, editing and view-state modules with the published ESM entry of `jsonc-parser`; see [the Web editor](../../apps/web/README.md). `graph.js` also supports direct script loading as `globalThis.RelationsGraph`, which the current shared UI uses.
 
 `npm test` at the project root covers the public entry point in a JavaScript context without Node built-ins, `process`, `Buffer`, DOM or VS Code APIs, in addition to the existing configuration, editing, geometry and storage regression tests.

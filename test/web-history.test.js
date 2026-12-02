@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const { createWebHost } = require('../web/host');
-const { createHistory } = require('../web/history');
+const { createWebHost } = require('../packages/web-adapter/host');
+const { createHistory } = require('../packages/web-adapter/history');
 const { encodeState } = require('../packages/core/view-state');
 const source = '\uFEFF{\r\n\t// keep コメント\r\n\t"title":"元の図","groups":[{"id":"g1","label":"One"},{"id":"g2","label":"Two"}],\r\n\t"nodes":[{"id":"a","label":"A","groups":["g1","g2"]},{"id":"b","label":"B"}],\r\n\t"edges":[{"from":"a","to":"b","label":"関係","shape":"curved"}]\r\n}\r\n';
 const view = { version: 1, layout: 'auto', configLayout: 'auto', positions: { a: { x: 40, y: 20, source: ',' }, b: { x: 200, y: 100, source: ',' } }, camera: { x: 10, y: 20, scale: 1 }, ui: { details: false, focus: false } };

@@ -42,7 +42,7 @@ character-relationship-chart/
 
 - `web-adapter`
   - ファイル選択・ドラッグ＆ドロップ
-  - ローカル下書き保存（採否未決定、現行はメモリーのみ）
+  - ページ内Undo/Redoと保存状態（メモリーのみ）
   - ブラウザでの読み込み・保存
 
 ## 基本方針
@@ -55,13 +55,32 @@ core ── ui ─────┤
                 └─ Web アプリ
 ```
 
-環境依存処理が増えた場合のみ `vscode-adapter` / `web-adapter` に切り出す。
+`apps/` の各入口が共通UIと環境別アダプターを組み合わせる。VS Code側のWebview資産は実ファイルを読み込み、Web側はビルド時に束ねる。
 
 特に `core` は **VS Code やブラウザの存在を知らない** 状態を保つ。
 
+## 第9段階の実装（2026-12-03 JST）
+
+| 現在のパス | 責務 |
+| --- | --- |
+| `packages/core/` | JSONC解析・検証・編集、表示データ、配置・経路。ホストAPIから独立 |
+| `packages/ui/` | 共通HTML・CSS、描画とGUI編集、SVG生成。ホストを注入して利用 |
+| `packages/vscode-adapter/` | コマンド・診断・文書編集・監視、表示データ保存、Webview構成、Webview内のメッセージ・起動・テーマ |
+| `packages/web-adapter/` | ブラウザの入出力、明示保存、検証・競合保護、メモリー上の編集と履歴 |
+| `apps/vscode-extension/extension.js` | ルートmanifestが指定するデスクトップ起動入口。VS Codeアダプターのactivateとdeactivateを公開 |
+| `apps/web/` | HTML・CSS・起動配線・配布用両言語README。ファイル選択・ドロップと共有UIのイベントをWebアダプターへ接続 |
+
+まず共有HTML・描画・エディター・CSSを移し、次に両環境のアダプターとファイル入出力を移した。最後にmanifest・開発起動・バンドル・テスト・配布設定を新しい入口へ切り替えた。内部CommonJS互換入口3本の呼び出し先は共通coreへ統一した。ルートmanifestとlockfileを使う既存のnpmコマンドを維持し、依存は追加していない。
+
+VSIXは `packages/core`、`packages/ui`、`packages/vscode-adapter` を同梱する。資産の許可ルートはこの3か所。URI変換と共有HTMLの組み込みはVS Codeアダプターに置き、nonce付きスクリプトの順序を維持する。Webは `apps/web/main.js` と共通UI・core・Webアダプターを束ね、同梱のCSSを相対パスで参照する。両環境の保存、履歴、競合保護、データ形式は各環境の既存処理をそのまま使う。[Webview API](https://code.visualstudio.com/api/extension-guides/webview)・[拡張manifest](https://code.visualstudio.com/api/references/extension-manifest)
+
+## 第10段階のWeb配布
+
+ブラウザのファイル選択・権限・書込APIは `packages/web-adapter/file-access.js` が判定し、Webの起動入口がボタン表示を決める。APIが使えない場合も、ファイル入力・Blobダウンロードで設定と表示データを往復できる。アプリは未反映のフォームを暗黙に保存せず、権限拒否や確認不能時にも既存の保護を使う。配布ではCSPの `connect-src 'none'` を維持し、ローカル資産だけを使用する。Web ZIPの固定順序・収録ファイルは [配布ガイド](RELEASE.md#第10段階のweb配布手順) を参照。
+
 ## 第1段階の記録（2026-09-23）
 
-第1段階では既存の `src/`・`media/` 配置のまま、UIとVS Codeの入出力境界を分離した。以下の表はその段階の記録。現在の構成は後述の第2〜第6段階を参照。
+第1段階では既存の `src/`・`media/` 配置のまま、UIとVS Codeの入出力境界を分離した。以下の表はその段階の記録。現在の構成は第9段階を参照。
 
 | 区分 | 第1段階のファイル | 責務 |
 | --- | --- | --- |
@@ -167,7 +186,7 @@ Webviewは共有の `packages/core/graph.js` を直接読み込む。資産URI�
 
 ダウンロードは反映済み設定の全内容を出力し、未反映フォームを暗黙に適用しない。コメント・改行・インデントは既存coreの範囲で保持するが、追加・削除した箇所の近傍はjsonc-parserが整形することがある。ファイル全体をJSON.stringifyで作り直さない。
 
-## 後続段階
+## 第4段階から見た後続段階（当時の記録）
 
 第1〜6段階は完了。第7段階のUndo/Redoを実装・自動検証し、利用者の最終確認待ち。ブラウザ保存領域は設計のみで採否未決定、SVG保存は第8段階で扱う。`packages/ui`・各adapter・`apps/` への全面移動、公開、英語化も今後の課題として扱う。
 

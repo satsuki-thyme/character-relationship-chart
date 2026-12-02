@@ -1,10 +1,10 @@
 'use strict';
-const { createWebHost } = require('./host');
-const { supportsDirectSave, supportsViewSaveAs } = require('./file-access');
-const sample = require('../examples/characters.relations.jsonc');
-window.RelationsGraph = require('../packages/core/graph');
-require('../media/editor');
-require('../media/main');
+const { createWebHost } = require('../../packages/web-adapter/host');
+const { supportsDirectSave, supportsViewSaveAs } = require('../../packages/web-adapter/file-access');
+const sample = require('../../examples/characters.relations.jsonc');
+window.RelationsGraph = require('../../packages/core/graph');
+require('../../packages/ui/editor');
+require('../../packages/ui/main');
 
 const $ = id => document.getElementById(id);
 const directSave = supportsDirectSave(window);

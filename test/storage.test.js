@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {createStorage,normalizeState,stateUri}=require('../src/storage');
+const {createStorage,normalizeState,stateUri}=require('../packages/vscode-adapter/storage');
 function fixture() {
   const files=new Map(),writes=[],states=new Map(),deleted=[],textDocuments=[];let fail=false;
   class Uri {constructor(path){this.path=path;}toString(){return 'file://'+this.path;}with(o){return new Uri(o.path);}static parse(s){return new Uri(s.slice(7));}static joinPath(u,p){return new Uri(u.path+'/'+p);}}

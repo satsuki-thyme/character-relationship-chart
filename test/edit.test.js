@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {editConfig}=require('../src/edit'),{parseConfig}=require('../src/config');
+const {editConfig}=require('../packages/core/edit'),{parseConfig}=require('../packages/core/config');
 const data={groups:[{id:'g1',label:'一'},{id:'g2',label:'二'}],nodes:[{id:'a',label:'A',group:'g1'},{id:'b',label:'B',groups:['g1','g2']}],edges:[{from:'a',to:'b',label:'友人',setId:'pair'},{from:'b',to:'a',setId:'pair'}]};
 const source=()=>JSON.stringify(data,null,2);
 test('GUI edits preserve untouched comments, BOM, CRLF, and fields',()=>{

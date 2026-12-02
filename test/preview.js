@@ -1,4 +1,5 @@
 'use strict';
+const { pathToFileURL } = require('node:url');
 // Local manual UI fixture. Uses disposable in-memory files and the real extension.
 // Run: node test/preview.js; open http://127.0.0.1:8765/vscode or /standalone.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
@@ -48,7 +49,7 @@ async function createSession(standalone, origin) {
   const h = harness(), doc = h.document(h.Uri.parse('file:///work/登場人物.jsonc'), fs.readFileSync(path.join(base, 'examples/characters.relations.jsonc'), 'utf8'));
   await h.commands.get('characterRelationshipChart.open')(doc.uri);
   const id = String(++serial), panel = h.created[0]; sessions.set(id, { h, doc, panel, save: doc.save });
-  let html = panel.webview.html.replaceAll('file://' + base, origin).replaceAll('vscode-webview://test', origin).replace("default-src &#39;none&#39;;", "default-src &#39;none&#39;; connect-src &#39;self&#39;;");
+  let html = panel.webview.html.replaceAll(pathToFileURL(base).href, origin).replaceAll('vscode-webview://test', origin).replace("default-src &#39;none&#39;;", "default-src &#39;none&#39;; connect-src &#39;self&#39;;");
   const nonce = html.match(/<script nonce="([^"]+)"/)[1];
   html = html.replace('</head>', `<link rel="stylesheet" href="${origin}/preview.css"></head>`);
   html = html.replace('<script nonce=', controls + `<script nonce="${nonce}">${bridge(id, standalone)}</script><script nonce=`);
@@ -64,7 +65,7 @@ const server = http.createServer(async (request, response) => {
     if (request.method === 'GET' && url.pathname === '/preview.css') {
       response.setHeader('Content-Type', 'text/css'); response.end('body{padding-bottom:38px}#qa-controls{position:fixed;bottom:0;left:0;z-index:1000;background:#fff;color:#111;padding:4px;font:12px sans-serif}'); return;
     }
-    if (request.method === 'GET' && /^\/(?:media\/[\w.-]+|packages\/core\/graph\.js)$/.test(url.pathname)) {
+    if (request.method === 'GET' && /^\/(?:packages\/(?:ui\/(?:main\.js|editor\.js|style\.css)|vscode-adapter\/vscode-(?:host\.js|bootstrap\.js|theme\.css))|packages\/core\/graph\.js)$/.test(url.pathname)) {
       const file = path.join(base, url.pathname);
       response.setHeader('Content-Type', file.endsWith('.css') ? 'text/css' : 'text/javascript'); response.end(fs.readFileSync(file)); return;
     }

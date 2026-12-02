@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {parseConfig} = require('../src/config');
+const {parseConfig} = require('../packages/core/config');
 const minimal = { nodes: [{id:'a',label:'人物A'},{id:'b',label:'人物B'}], edges: [{from:'a',to:'b'}] };
 const parse = value => parseConfig(JSON.stringify(value));
 

@@ -4,12 +4,12 @@ Character Relationship Chart
 
 ## task
 
-- [ ] Webアプリへの転用
+- [x] Webアプリへの転用
   - アーキテクチャの参照
     - [配布構成を比較](https://chatgpt.com/share/6ab3751e-7c68-83ee-9a05-e8794a676477)
     - `Dropbox\www\studio\character-relationship-chart\docs\architecture.md`
   - [x] [作業計画をChatGPTに作ってもらう](https://chatgpt.com/g/g-p-6ab378df8c348191b8bb829564f075b9/c/6ab41e5c-d35c-83e8-b37d-c9c734dd42b5)
-  - [ ] 作業計画に従って作業指示を出していく 
+  - [x] 作業計画に従って作業指示を出していく
     - [x] 第1段階: UIとVS Code固有処理の境界を分離（2026-09-23、検証範囲は `TESTING.md`）
     - [x] 第2段階: 共通コアを分離し、ドラッグ時の詳細表示とエッジラベルの描画順を修正（2026-09-24、検証範囲は `TESTING.md`）
     - [x] 第3段階: 読取専用の最小Web版を実装・検証（2026-09-24、保存・編集・Undo・競合・本格再編は対象外、検証範囲は `TESTING.md`）
@@ -21,7 +21,9 @@ Character Relationship Chart
     - [x] 第7段階: **2026-10-09 JSTに正式受入完了**。Web受入1〜5とVS Code項目6の利用者報告、既存自動検証、指定第7段階VSIX導入・Windowリロードの追加報告、配布物3件のSHA-256照合を根拠とする。インストール先ファイルの実測ハッシュは未取得。ローカル下書き保存は「当面採用しない」で決定。`docs/STAGE7_ACCEPTANCE.md`・`change-details/character-relationship-chart-stage7-completed-2026-10-09-ja.md` に詳細。第8段階の現在地は下記。
       - [指定第7段階VSIXの導入とWindowリロードに関する報告（2026-10-09 JST）](/docs/Stage7-Report-on-the-Implementation-of-Designated-Stage7-VSIX-and-Window-Reloading.md)
       - 受入前の調査（履歴）: 2026-10-09 JSTに項目5の未反映フォームでは明示破棄で正常に閉じられると確認。項目6のVS Code Undoは `.jsonc` テキストタブで確認。表示データだけの再読込と未反映フォームの共存は既存自動試験を根拠とする。
-    - [ ] 第8段階: **実装・自動検証済み／実機確認待ち（2026-10-10 JST）**。Web SVG出力、設定・表示データ・画像の出力区分、狭い画面・キーボード・失敗時保持を整備。`docs/STAGE8_ACCEPTANCE.md`、記入先 `docs/STAGE8_PHYSICAL_DEVICE_CHECK.md`。第9段階は未着手。
+    - [x] 第8段階: **2026-12-03 JSTに正式受入完了**。指定Web ZIPの使用と指定VSIXの導入・リロード、Web確認1〜3とVS Code確認4を、利用者が認めたCodexのWindows代理確認で受け入れた。[受入確認](docs/STAGE8_ACCEPTANCE.md)・[記入票](docs/STAGE8_PHYSICAL_DEVICE_CHECK.md)・[正式完了記録](change-details/character-relationship-chart-stage8-completed-2026-12-03-ja.md)。
+    - [x] 第9段階: **目標アーキテクチャへ構成を整理する（2026-12-03 JST完了）**。共有UI・環境別アダプターと両アプリの入口を移行。Node・DOM・Chrome・実Extension Hostと両配布物を確認済み。[変更明細](change-details/character-relationship-chart-stage9-implementation-2026-12-03-ja.md)・[検証結果](TESTING.md)。
+    - [x] 第10段階: **Web版を配布可能な状態へ整える（2026-12-03 JST正式完了）**。Windowsで検証したWeb ZIPの再現性と配布時の対応範囲を確認。公開は別途指示を待つ。[変更明細](change-details/character-relationship-chart-stage10-distribution-2026-12-03-ja.md)・[検証結果](TESTING.md)。
     - [x] プロジェクトを、IDADを参照して進めるよう書き直す内容をChatGPTに作ってもらう
     - [x] ChatGPTに行程表（`Dropbox\www\studio\character-relationship-chart\docs\PROCESS_CHART.md`）を出してもらう
     - [x] [第6段階](/docs/STAGE6_*.md)
