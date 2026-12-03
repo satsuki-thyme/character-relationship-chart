@@ -33,8 +33,7 @@ Character Relationship Chart
 - [x] 保留課題の第1工程 — 関係リストをキャラクター名で絞り込む（2026-12-03 JST完了）。WindowsのChrome・Edge、指定VSIXの実Extension Host、両配布物を確認。[変更明細](change-details/character-relationship-chart-relation-filter-2026-12-03-ja.md)・[工程表](docs/PROCESS_CHART.md#7-mgmtmd-の-assignment-の扱い)。
 - [x] 保留課題の第2工程 — エッジのドラッグ操作（2026-12-03 JST完了）。Web版とVS Code版で関係線の湾曲を調整。WindowsのChrome・Edgeと指定VSIXの実Extension Hostで保存・復元・SVGを確認。[変更明細](change-details/character-relationship-chart-edge-bend-2026-12-03-ja.md)・[検証記録](TESTING.md)。
 - [x] 保留課題の第3工程 — 設定ファイルの変数（2026-12-04 JST完了）。最上位の `variables` で定義し、タイトル・名前・説明・色の全体を `var(名前)` で指定する。重複・未定義・循環をエラーにする。WindowsのChrome・Edgeと実Extension Hostで参照式のGUI編集・保存・再読込を確認。[変更明細](change-details/character-relationship-chart-config-variables-2026-12-04-ja.md)・[検証記録](TESTING.md)。
-- [ ] サンプル設定ファイルの作り替え
-  - インラインから改行ありのものへ
+- [x] 保留課題の第4工程 — サンプル設定ファイルの作り替え（2026-12-04 JST完了）。公開サンプルを項目ごとに改行し、両版の同梱と表示を確認。[変更明細](change-details/character-relationship-chart-sample-format-2026-12-04-ja.md)。
 - [ ] 英語化
   - ドキュメント類
   - 相関図、編集画面のGUI

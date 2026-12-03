@@ -9,7 +9,7 @@ Create and edit relationship charts for characters, groups, and ideas in desktop
 
 ## Web editor
 
-Extract the entire `dist/character-relationship-chart-web-config-variables-2026-12-04.zip` and open `index.html` in a desktop browser. The sample opens at startup. Choose **設定を開く** or drop a UTF-8 JSONC or JSON file, optionally with its matching `.view.json`. No server, VS Code, Node.js, or Internet connection is required to use the extracted files.
+Extract the entire `dist/character-relationship-chart-web-sample-format-2026-12-04.zip` and open `index.html` in a desktop browser. The sample opens at startup. Choose **設定を開く** or drop a UTF-8 JSONC or JSON file, optionally with its matching `.view.json`. No server, VS Code, Node.js, or Internet connection is required to use the extracted files.
 
 Use **編集** to edit people, groups, relationships, and the chart title. **反映** applies the form. Close the editor and choose **設定をダウンロード** to download the applied JSONC. Download display data separately as `<source filename>.view.json` to restore layout, zoom, camera, and display options. In browsers that provide file pickers and writable handles, you can explicitly open and save the original configuration and display files. Direct saves compare the original bytes and stop when they detect external changes or cannot verify the result. Downloads remain available when direct saving is unavailable or fails.
 
@@ -19,7 +19,7 @@ At Stage 10, the extracted ZIP was tested on Windows 11 in Chrome 158.0.8127.37,
 
 ## VS Code extension
 
-Install `dist/character-relationship-chart-config-variables-2026-12-04.vsix` via **Extensions → … → Install from VSIX** in desktop VS Code 1.85 or later, then run **Developer: Reload Window**. Run **Character Relationship Chart: サンプル設定を作成** from the Command Palette to create and open a sample. Open an existing `.jsonc` with **相関図を表示** from its context menu. Existing `*.relations.json` files also have a context menu entry. Other JSON files can be selected from the command palette.
+Install `dist/character-relationship-chart-sample-format-2026-12-04.vsix` via **Extensions → … → Install from VSIX** in desktop VS Code 1.85 or later, then run **Developer: Reload Window**. Run **Character Relationship Chart: サンプル設定を作成** from the Command Palette to create and open a sample. Open an existing `.jsonc` with **相関図を表示** from its context menu. Existing `*.relations.json` files also have a context menu entry. Other JSON files can be selected from the command palette.
 
 Use **保存して反映** to apply and save GUI edits, and use Undo in the source text editor to undo them. The extension saves chart positions and display options alongside the source. Use the chart's **⋯** menu to save or reload display data, change or reset the layout, or save the entire chart as SVG. The extension checks for unsaved or externally changed content before overwriting it.
 

@@ -26,6 +26,8 @@ Invalid data, read errors and invalid edits keep the last valid chart and preser
 
 There is no continuous file watching, localStorage or IndexedDB persistence. Content stays in page memory until explicitly saved or downloaded and is not uploaded. The application includes no external resources, telemetry or network requests. Its Content Security Policy also blocks network connections. Refreshing starts with the sample again.
 
+Copy the included `characters.relations.jsonc` to start a chart. The sample puts each field and group membership on its own line for editing in a text editor.
+
 ## Reuse values with variables
 
 In a text editor, add a top-level `"variables": {"accent": "#55b8ad"}` to your JSONC and set a color to `"var(accent)"`. Open that file in the Web editor. Whole-field references also work in titles, labels and descriptions. The chart, lists and character-name search use the resolved values. The form, direct saves and downloaded JSONC retain the reference expressions. For a literal `var(accent)` in an enabled text field, write `"\\var(accent)"` in JSONC. Files without `variables` retain their original strings.

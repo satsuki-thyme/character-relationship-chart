@@ -11,7 +11,7 @@
 
 ## Web版
 
-`dist/character-relationship-chart-web-config-variables-2026-12-04.zip` をすべて展開し、`index.html` をブラウザで開いてください。起動時にサンプルが表示されます。**設定を開く**または画面へのドロップで、UTF-8のJSONC / JSONを読み込めます。任意で対応する `.view.json` も読み込めます。
+`dist/character-relationship-chart-web-sample-format-2026-12-04.zip` をすべて展開し、`index.html` をブラウザで開いてください。起動時にサンプルが表示されます。**設定を開く**または画面へのドロップで、UTF-8のJSONC / JSONを読み込めます。任意で対応する `.view.json` も読み込めます。
 
 人物・グループ・関係・全体設定を共通GUIで編集できます。関係一覧を人物の表示名で絞り込む操作は [GUIで編集](#guiで編集) を参照してください。**編集 → 反映 → 編集画面を閉じる → 設定をダウンロード**で、元の名前を基本とするUTF-8の `.jsonc` / `.json` を取得できます。通常の読込・ドロップはダウンロード方式を維持します。対応環境では **直接保存用に開く → 編集 → 反映 → 編集画面を閉じる → 設定を保存** で元ファイルを更新できます。未反映の入力は暗黙に反映しません。人物・グループのID変更は参照へ追従し、人物削除時には接続する関係も削除します。変更対象外のコメント・整形を可能な範囲で保持します。
 
@@ -27,7 +27,7 @@ Windows 11ではChrome 158.0.8127.37、Edge 158.0.4370.45、Playwright版Firefox
 
 **第8段階は2026-12-03 JSTに正式完了しました。** 指定Web ZIPとVSIXのWindowsでの代理確認を受入証拠とし、SVG出力、編集・履歴・表示データ、狭い画面での操作と取消、VS Codeの保存と配置復元を確認しました。[受入確認](docs/STAGE8_ACCEPTANCE.md)・[実機確認の記録](docs/STAGE8_PHYSICAL_DEVICE_CHECK.md)
 
-関係線の湾曲調整に対応したVSIXは `dist/character-relationship-chart-config-variables-2026-12-04.vsix` です。版数は0.1.0です。ファイル名とSHA-256で識別し、インストール後に **Developer: Reload Window** を実行してください。[配布手順](docs/RELEASE.md)
+関係線の湾曲調整に対応したVSIXは `dist/character-relationship-chart-sample-format-2026-12-04.vsix` です。版数は0.1.0です。ファイル名とSHA-256で識別し、インストール後に **Developer: Reload Window** を実行してください。[配布手順](docs/RELEASE.md)
 
 ソースから作る場合は `npm ci` → `npm run build:web` を実行し、`dist/web/index.html` を開きます。
 
