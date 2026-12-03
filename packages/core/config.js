@@ -4,6 +4,65 @@ const jsonc = require('jsonc-parser');
 const PALETTE = ['#55b8ad', '#c29de8', '#e4b66a', '#78aee8', '#e797b0', '#92bb74'];
 const LIMITS = { nodes: 200, edges: 1000, groups: 50, text: 2 * 1024 * 1024 };
 const COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+const VARIABLE_NAME = /^[^\s()\\\x00-\x1f\x7f]{1,64}(?![\s\S])/;
+const VARIABLE_REFERENCE = /^(\\*)var\(([^\s()\\\x00-\x1f\x7f]{1,64})\)(?![\s\S])/;
+const MAX_VARIABLES = 256;
+const MAX_VARIABLE_LENGTH = 4000;
+
+function createVariableResolver(definitions, fail) {
+  if (!definitions || typeof definitions !== 'object' || Array.isArray(definitions)) {
+    fail('variables は名前と値を指定するオブジェクトにしてください。', ['variables']);
+    return;
+  }
+  const entries = Object.entries(definitions);
+  if (entries.length > MAX_VARIABLES) {
+    fail(`変数は${MAX_VARIABLES}個以下にしてください。`, ['variables']);
+    return;
+  }
+  let invalid = false;
+  for (const [name, value] of entries) {
+    const path = ['variables', name];
+    if (!VARIABLE_NAME.test(name)) {
+      fail('変数名は空白・括弧・バックスラッシュ・制御文字を含まない64文字以内の名前にしてください。', path);
+      invalid = true;
+    }
+    if (typeof value !== 'string' || value.length > MAX_VARIABLE_LENGTH) {
+      fail(`変数の値は${MAX_VARIABLE_LENGTH}文字以内の文字列にしてください。`, path);
+      invalid = true;
+    }
+  }
+  if (invalid) return;
+
+  const resolved = new Map(), active = new Set();
+  function resolve(value, path) {
+    const match = typeof value === 'string' && VARIABLE_REFERENCE.exec(value);
+    if (!match) return value;
+    const [, escape, name] = match;
+    if (escape) return value.slice(1);
+    if (!Object.hasOwn(definitions, name)) {
+      fail(`変数「${name}」が定義されていません。`, path);
+      return;
+    }
+    if (active.has(name)) {
+      const chain = [...active];
+      fail(`変数が循環しています（${[...chain.slice(chain.indexOf(name)), name].join(' → ')}）。`, path);
+      return;
+    }
+    if (!resolved.has(name)) {
+      active.add(name);
+      resolved.set(name, resolve(definitions[name], ['variables', name]));
+      active.delete(name);
+    }
+    return resolved.get(name);
+  }
+  for (const [name, value] of entries) {
+    if (resolved.has(name)) continue;
+    active.add(name);
+    resolved.set(name, resolve(value, ['variables', name]));
+    active.delete(name);
+  }
+  return resolve;
+}
 
 function parseConfig(text) {
   const issues = [];
@@ -36,7 +95,21 @@ function parseConfig(text) {
     for (const child of node.children || []) duplicateKeys(child);
   }
   duplicateKeys(tree);
-  const data = jsonc.getNodeValue(tree);
+  const config = jsonc.getNodeValue(tree);
+  let resolve;
+  if (Object.hasOwn(config, 'variables')) {
+    if (!issues.length) resolve = createVariableResolver(config.variables, fail);
+    if (issues.length) return { issues: issues.slice(0, 30) };
+  }
+  const resolveFields = (value, path, keys) => {
+    if (!resolve || !value || typeof value !== 'object' || Array.isArray(value)) return value;
+    const out = { ...value };
+    for (const key of keys) {
+      if (Object.hasOwn(out, key)) out[key] = resolve(out[key], [...path, key]);
+    }
+    return out;
+  };
+  const data = resolveFields(config, [], ['title', 'description']);
   const object = (value, path) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) { fail('オブジェクトを指定してください。', path); return false; }
     return true;
@@ -62,14 +135,18 @@ function parseConfig(text) {
     if (value.length > max) fail(`要素数を${max}個以下にしてください。`, path);
     return value.slice(0, max);
   };
-  fields(data, ['$schema', 'version', 'title', 'description', 'layout', 'groups', 'nodes', 'edges'], []);
+  const entries = (kind, required, keys) => array(data[kind], [kind], LIMITS[kind], required)
+    .map((entry, index) => resolveFields(entry, [kind, index], keys));
+  const groups = entries('groups', false, ['label', 'color']);
+  const nodes = entries('nodes', true, ['label', 'description', 'color']);
+  const edges = entries('edges', true, ['label', 'description', 'color']);
+  if (resolve && issues.length) return { issues: issues.slice(0, 30) };
+
+  fields(data, ['$schema', 'version', 'title', 'description', 'layout', 'groups', 'nodes', 'edges', 'variables'], []);
   string(data.$schema, ['$schema'], false, 2000);
   if (data.version !== undefined && data.version !== 1) fail('version は 1 を指定してください。', ['version']);
   string(data.title, ['title']); string(data.description, ['description'], false, 4000);
   option(data.layout, ['auto', 'circle'], ['layout']);
-  const groups = array(data.groups, ['groups'], LIMITS.groups, false);
-  const nodes = array(data.nodes, ['nodes'], LIMITS.nodes, true);
-  const edges = array(data.edges, ['edges'], LIMITS.edges, true);
   const groupIds = new Set(), nodeIds = new Set();
   groups.forEach((g, i) => {
     const p = ['groups', i]; if (!object(g, p)) return;
@@ -131,7 +208,7 @@ function parseConfig(text) {
   if (issues.length) return { issues: issues.slice(0, 30) };
   const normalizedGroups = groups.map((g, i) => ({ ...g, color: g.color || PALETTE[i % PALETTE.length] }));
   const groupMap = new Map(normalizedGroups.map(g => [g.id, g]));
-  return { issues: [], config: data, graph: {
+  return { issues: [], config, graph: {
     title: data.title || '相関図', description: data.description || '', layout: data.layout || 'auto',
     groups: normalizedGroups,
     nodes: nodes.map(n => {

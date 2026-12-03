@@ -11,7 +11,7 @@
 
 ## Web版
 
-`dist/character-relationship-chart-web-edge-bend-2026-12-03.zip` をすべて展開し、`index.html` をブラウザで開いてください。起動時にサンプルが表示されます。**設定を開く**または画面へのドロップで、UTF-8のJSONC / JSONを読み込めます。任意で対応する `.view.json` も読み込めます。
+`dist/character-relationship-chart-web-config-variables-2026-12-04.zip` をすべて展開し、`index.html` をブラウザで開いてください。起動時にサンプルが表示されます。**設定を開く**または画面へのドロップで、UTF-8のJSONC / JSONを読み込めます。任意で対応する `.view.json` も読み込めます。
 
 人物・グループ・関係・全体設定を共通GUIで編集できます。関係一覧を人物の表示名で絞り込む操作は [GUIで編集](#guiで編集) を参照してください。**編集 → 反映 → 編集画面を閉じる → 設定をダウンロード**で、元の名前を基本とするUTF-8の `.jsonc` / `.json` を取得できます。通常の読込・ドロップはダウンロード方式を維持します。対応環境では **直接保存用に開く → 編集 → 反映 → 編集画面を閉じる → 設定を保存** で元ファイルを更新できます。未反映の入力は暗黙に反映しません。人物・グループのID変更は参照へ追従し、人物削除時には接続する関係も削除します。変更対象外のコメント・整形を可能な範囲で保持します。
 
@@ -27,7 +27,7 @@ Windows 11ではChrome 158.0.8127.37、Edge 158.0.4370.45、Playwright版Firefox
 
 **第8段階は2026-12-03 JSTに正式完了しました。** 指定Web ZIPとVSIXのWindowsでの代理確認を受入証拠とし、SVG出力、編集・履歴・表示データ、狭い画面での操作と取消、VS Codeの保存と配置復元を確認しました。[受入確認](docs/STAGE8_ACCEPTANCE.md)・[実機確認の記録](docs/STAGE8_PHYSICAL_DEVICE_CHECK.md)
 
-関係線の湾曲調整に対応したVSIXは `dist/character-relationship-chart-edge-bend-2026-12-03.vsix` です。版数は0.1.0です。ファイル名とSHA-256で識別し、インストール後に **Developer: Reload Window** を実行してください。[配布手順](docs/RELEASE.md)
+関係線の湾曲調整に対応したVSIXは `dist/character-relationship-chart-config-variables-2026-12-04.vsix` です。版数は0.1.0です。ファイル名とSHA-256で識別し、インストール後に **Developer: Reload Window** を実行してください。[配布手順](docs/RELEASE.md)
 
 ソースから作る場合は `npm ci` → `npm run build:web` を実行し、`dist/web/index.html` を開きます。
 
@@ -99,6 +99,10 @@ VSIXの作成・手動インストールは [VS Code公式の配布手順](https
 - SVG保存は図全体を出力します。検索や選択による薄い表示は含めません。設定エラーがある間は出力を止めます。
 
 サンプルは [examples/characters.relations.jsonc](examples/characters.relations.jsonc)。架空の6人・4グループ・8関係で、複数所属、直線／曲線、並行線、3種類の線、双方向関係を試せます。自分の作品はサンプルを別フォルダへコピーして作ってください。
+
+## 設定ファイルの変数
+
+JSONCの最上位に `variables` を書くと、タイトル・名前・説明・色で文字列を再利用できます。たとえば `"variables": {"強調色": "#55b8ad"}` を定義し、対象の色欄に `"var(強調色)"` を指定します。定義はテキストエディターで編集します。図と一覧には展開した値が表示され、GUIの入力欄と保存したJSONCには参照式が残ります。`variables` のない既存ファイルでは文字列の扱いは従来どおりです。[構文と例](docs/DATA_FORMAT.md#設定ファイルの変数)
 
 ## GUIで編集
 

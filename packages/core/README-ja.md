@@ -15,7 +15,7 @@ if (!result.issues.length) {
 
 | 公開する名前 | 契約 |
 | --- | --- |
-| `parseConfig(text)` | JSONCを解析・検証。UTF-16の位置と長さを持つ `issues` を返し、成功時は元の `config` と正規化した `graph` も返す。 |
+| `parseConfig(text)` | JSONCを解析・検証。UTF-16の位置と長さを持つ `issues` を返し、成功時は元の `config`（変数の定義・参照式を含む）と、変数展開・正規化した `graph` も返す。 |
 | `editConfig(text, operation)` | 編集後のJSONC `text`、`config`、必要なら `rename`、編集後の `index` を返す。対象外のコメントと整形を可能な範囲で保持する（項目の追加・削除では隣接範囲を整形することがある）。不正な操作・結果では例外を返す。 |
 | `normalizeState(value, legacy = false)` | 表示データを検証してコピー。legacyモードは従来の移行規則を維持する。 |
 | `parseState(text)` | 厳密なJSONの表示データを読み、先頭BOM、200,000文字の上限、各項目を検証。不正な入力は例外にする。 |

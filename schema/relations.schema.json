@@ -17,13 +17,37 @@
     },
     "title": {
       "type": "string",
-      "maxLength": 200,
-      "description": "図のタイトル。"
+      "description": "図のタイトル。",
+      "anyOf": [
+        {
+          "maxLength": 200
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/escapedVariableReference"
+            }
+          ],
+          "maxLength": 201
+        }
+      ]
     },
     "description": {
       "type": "string",
-      "maxLength": 4000,
-      "description": "タイトルの下に表示する説明。"
+      "description": "タイトルの下に表示する説明。",
+      "anyOf": [
+        {
+          "maxLength": 4000
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/escapedVariableReference"
+            }
+          ],
+          "maxLength": 4001
+        }
+      ]
     },
     "layout": {
       "enum": [
@@ -32,6 +56,18 @@
       ],
       "default": "auto",
       "description": "auto: 自動配置 / circle: 円形配置。"
+    },
+    "variables": {
+      "type": "object",
+      "maxProperties": 256,
+      "propertyNames": {
+        "pattern": "^[^\\s()\\\\\\x00-\\x1f\\x7f]{1,64}(?![\\s\\S])"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "description": "変数名と文字列の対応。対応項目から var(名前) で参照します。"
     },
     "groups": {
       "type": "array",
@@ -53,15 +89,33 @@
           },
           "label": {
             "type": "string",
-            "maxLength": 200,
             "description": "グループ名。",
             "minLength": 1,
-            "pattern": "\\S"
+            "pattern": "\\S",
+            "anyOf": [
+              {
+                "maxLength": 200
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/escapedVariableReference"
+                  }
+                ],
+                "maxLength": 201
+              }
+            ]
           },
           "color": {
-            "type": "string",
-            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
-            "description": "#55b8ad のような色コード。"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/colorLiteral"
+              },
+              {
+                "$ref": "#/definitions/variableReference"
+              }
+            ],
+            "description": "色コード、または variables で定義した色への var(名前) 参照。"
           }
         }
       }
@@ -87,10 +141,22 @@
           },
           "label": {
             "type": "string",
-            "maxLength": 200,
             "description": "図に表示する名前。",
             "minLength": 1,
-            "pattern": "\\S"
+            "pattern": "\\S",
+            "anyOf": [
+              {
+                "maxLength": 200
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/escapedVariableReference"
+                  }
+                ],
+                "maxLength": 201
+              }
+            ]
           },
           "group": {
             "type": "string",
@@ -99,13 +165,31 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 4000,
-            "description": "詳細欄に表示する説明。"
+            "description": "詳細欄に表示する説明。",
+            "anyOf": [
+              {
+                "maxLength": 4000
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/escapedVariableReference"
+                  }
+                ],
+                "maxLength": 4001
+              }
+            ]
           },
           "color": {
-            "type": "string",
-            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
-            "description": "#55b8ad のような色コード。"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/colorLiteral"
+              },
+              {
+                "$ref": "#/definitions/variableReference"
+              }
+            ],
+            "description": "色コード、または variables で定義した色への var(名前) 参照。"
           },
           "x": {
             "type": "number",
@@ -176,18 +260,48 @@
           },
           "label": {
             "type": "string",
-            "maxLength": 200,
-            "description": "線に表示する関係名。"
+            "description": "線に表示する関係名。",
+            "anyOf": [
+              {
+                "maxLength": 200
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/escapedVariableReference"
+                  }
+                ],
+                "maxLength": 201
+              }
+            ]
           },
           "description": {
             "type": "string",
-            "maxLength": 4000,
-            "description": "関係の詳しい説明。"
+            "description": "関係の詳しい説明。",
+            "anyOf": [
+              {
+                "maxLength": 4000
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/escapedVariableReference"
+                  }
+                ],
+                "maxLength": 4001
+              }
+            ]
           },
           "color": {
-            "type": "string",
-            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
-            "description": "#55b8ad のような色コード。"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/colorLiteral"
+              },
+              {
+                "$ref": "#/definitions/variableReference"
+              }
+            ],
+            "description": "色コード、または variables で定義した色への var(名前) 参照。"
           },
           "arrow": {
             "enum": [
@@ -228,5 +342,75 @@
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Character Relationship Chartの設定"
+  "title": "Character Relationship Chartの設定",
+  "definitions": {
+    "colorLiteral": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+    },
+    "variableReference": {
+      "type": "string",
+      "pattern": "^var\\([^\\s()\\\\\\x00-\\x1f\\x7f]{1,64}\\)(?![\\s\\S])"
+    },
+    "escapedVariableReference": {
+      "pattern": "^\\\\+var\\([^\\s()\\\\\\x00-\\x1f\\x7f]{1,64}\\)(?![\\s\\S])"
+    }
+  },
+  "if": {
+    "required": [
+      "variables"
+    ]
+  },
+  "else": {
+    "properties": {
+      "title": {
+        "maxLength": 200
+      },
+      "description": {
+        "maxLength": 4000
+      },
+      "groups": {
+        "items": {
+          "properties": {
+            "label": {
+              "maxLength": 200
+            },
+            "color": {
+              "$ref": "#/definitions/colorLiteral"
+            }
+          }
+        }
+      },
+      "nodes": {
+        "items": {
+          "properties": {
+            "label": {
+              "maxLength": 200
+            },
+            "description": {
+              "maxLength": 4000
+            },
+            "color": {
+              "$ref": "#/definitions/colorLiteral"
+            }
+          }
+        }
+      },
+      "edges": {
+        "items": {
+          "properties": {
+            "label": {
+              "maxLength": 200
+            },
+            "description": {
+              "maxLength": 4000
+            },
+            "color": {
+              "$ref": "#/definitions/colorLiteral"
+            }
+          }
+        }
+      }
+    }
+  }
 }

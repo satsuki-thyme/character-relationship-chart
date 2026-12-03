@@ -1,5 +1,9 @@
 # 開発ガイド
 
+## 設定ファイルの変数の検証
+
+`npm run check`、`npm test`、`npm run test:web` と `node test/config-variables-browser-check.js` を実行します。実ブラウザ試験の `CRC_WEB_DIR` には展開した Web ZIP を指定できます。実Extension Hostでも、変数を含む設定のSchema・GUI・保存と表示データの再読込を確認します。[検証結果](../TESTING.md)
+
 ## 関係線の湾曲調整の検証
 
 `npm run check`、`npm test`、`npm run test:web` に加え、`node test/edge-bend-browser-check.js` を実行します。実ブラウザ試験は `CRC_WEB_DIR` で展開した製品 ZIP を指定できます。Windows の実 Extension Host でも、隔離プロファイルに対象 VSIX を導入した状態で関係線の操作、自動保存、閉じて開き直したときの復元、SVG 保存を確認します。設定・表示データの競合保護も既存のブラウザ試験で確認します。 [検証結果](../TESTING.md)

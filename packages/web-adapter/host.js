@@ -192,7 +192,7 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
       finally { groupingHistory = false; }
       recordSnapshot(before);
       notifySave();
-      return { ok: true, config: current.config, documentVersion: version, index: next.index };
+      return { ok: true, config: current.config, graph: current.graph, documentVersion: version, index: next.index };
     } catch (error) { return { ok: false, message: String(error.message || error) }; }
   }
   async function downloadConfig() {

@@ -71,13 +71,15 @@
       $('edit-filter-selection').hidden = true;
       if (kind === 'general') { box.append(el('p', '図のタイトルや説明、初期配置を編集できます。', { class: 'edit-note' })); return; }
       const list = base.config[kind] || [];
-      const labels = isEdges ? new Map(base.config.nodes.map(node => [node.id, node.label])) : null;
+      const displayed = base.graph?.[kind];
+      const labels = isEdges ? new Map((base.graph?.nodes || base.config.nodes).map(node => [node.id, node.label])) : null;
       let selectionVisible = false;
       list.forEach((value, i) => {
         const from = labels?.get(value.from), to = labels?.get(value.to);
         if (query && !from?.toLowerCase().includes(query) && !to?.toLowerCase().includes(query)) return;
         if (i === index) selectionVisible = true;
-        const button = el('button', value.label || (isEdges ? '関係' : value.id), { type: 'button', class: 'edit-item', 'aria-current': String(index === i) });
+        const label = displayed?.[i]?.label ?? value.label;
+        const button = el('button', label || (isEdges ? '関係' : value.id), { type: 'button', class: 'edit-item', 'aria-current': String(index === i) });
         button.append(el('small', isEdges ? (from || value.from) + ' → ' + (to || value.to) : value.id));
         button.addEventListener('click', () => navigate(() => load(kind, i))); box.append(button);
       });
@@ -91,26 +93,27 @@
     }
     function render() {
       const data = base.config, value = kind === 'general' ? data : index === null ? defaults() : data[kind][index];
+      const variables = Object.hasOwn(data, 'variables'), escapeLength = variables ? 1 : 0;
       $('edit-fields').replaceChildren(); $('edit-confirm').hidden = true;
       $('edit-heading').textContent = kind === 'general' ? '図の設定' : `${names[kind]}${index === null ? 'を追加' : 'を編集'}`;
       for (const button of $('edit-tabs').children) button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
       renderList();
       if (kind === 'general') {
-        field('title', 'タイトル', value.title, { max: 200 });
-        field('description', '説明', value.description, { multiline: true, max: 4000 });
+        field('title', 'タイトル', value.title, { max: 200 + escapeLength });
+        field('description', '説明', value.description, { multiline: true, max: 4000 + escapeLength });
         field('layout', '初期配置', value.layout || 'auto', { choices: [['auto', '自動'], ['circle', '円形']] });
       } else {
         if (kind !== 'edges') field('id', 'ID', value.id, { required: true, max: 100 });
         if (kind === 'edges') {
-          const choices = data.nodes.map(n => [n.id, `${n.label} (${n.id})`]);
+          const choices = (base.graph?.nodes || data.nodes).map(n => [n.id, `${n.label} (${n.id})`]);
           field('from', '始点', value.from, { required: true, choices });
           field('to', '終点', value.to, { required: true, choices });
         }
-        field('label', kind === 'edges' ? '関係名' : '名前', value.label, { required: kind !== 'edges', max: 200 });
+        field('label', kind === 'edges' ? '関係名' : '名前', value.label, { required: kind !== 'edges', max: 200 + escapeLength });
         if (kind === 'nodes') {
           groupOrder = [...(value.groups || (value.group !== undefined ? [value.group] : []))];
           const memberships = el('div', undefined, { class: 'edit-memberships' }); memberships.append(el('span', '所属グループ（複数選択）'));
-          for (const group of data.groups || []) {
+          for (const group of base.graph?.groups || data.groups || []) {
             const label = el('label', undefined, { class: 'membership-option' }), check = el('input', undefined, { type: 'checkbox', name: 'groups', value: group.id });
             check.checked = groupOrder.includes(group.id);
             check.addEventListener('change', () => { groupOrder = groupOrder.filter(id => id !== group.id); if (check.checked) groupOrder.push(group.id); });
@@ -119,8 +122,8 @@
           if (!(data.groups || []).length) memberships.append(el('small', '「グループ」タブから先にグループを追加してください。'));
           $('edit-fields').append(memberships);
         }
-        if (kind !== 'groups') field('description', '説明', value.description, { multiline: true, max: 4000 });
-        field('color', '色（省略すると自動）', value.color, { placeholder: '#55b8ad', max: 7 });
+        if (kind !== 'groups') field('description', '説明', value.description, { multiline: true, max: 4000 + escapeLength });
+        field('color', '色（省略すると自動）', value.color, { placeholder: '#55b8ad', max: variables ? undefined : 7 });
         if (kind === 'nodes') {
           const note = el('p', '色を省略すると先頭の所属グループの色を使います。所属の順番は選び直すと変えられます。', { class: 'edit-note' }); $('edit-fields').append(note);
           field('x', '固定位置 X（任意）', value.x, { number: true }); field('y', '固定位置 Y（任意）', value.y, { number: true });
@@ -177,7 +180,7 @@
         pending = false;
         if (result.ok) {
           // A newer host update can arrive while the save promise is settling.
-          if (!latest || latest.documentVersion <= result.documentVersion) latest = { config: result.config, documentVersion: result.documentVersion };
+          if (!latest || latest.documentVersion <= result.documentVersion) latest = { config: result.config, graph: result.graph ?? latest?.graph, documentVersion: result.documentVersion };
           if (latest.config) {
             load(kind, result.index === null ? undefined : result.index);
             notice(persists ? '保存しました。相関図に反映されています。' : '相関図に反映しました。ファイルを残すには利用可能な「保存」または「設定をダウンロード」を使ってください。');
@@ -223,7 +226,8 @@
         edgeQuery = '';
         edgeSearch.value = '';
       }
-      latest = { config: message.config, documentVersion: message.documentVersion };
+      const graph = message.graph ?? (latest?.documentVersion === message.documentVersion ? latest?.graph : undefined);
+      latest = { config: message.config, graph, documentVersion: message.documentVersion };
       $('edit-config').disabled = !latest.config;
       if (dialog.open && !pending) {
         if (message.reset && latest.config) load(kind);

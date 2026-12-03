@@ -26,6 +26,10 @@ Invalid data, read errors and invalid edits keep the last valid chart and preser
 
 There is no continuous file watching, localStorage or IndexedDB persistence. Content stays in page memory until explicitly saved or downloaded and is not uploaded. The application includes no external resources, telemetry or network requests. Its Content Security Policy also blocks network connections. Refreshing starts with the sample again.
 
+## Reuse values with variables
+
+In a text editor, add a top-level `"variables": {"accent": "#55b8ad"}` to your JSONC and set a color to `"var(accent)"`. Open that file in the Web editor. Whole-field references also work in titles, labels and descriptions. The chart, lists and character-name search use the resolved values. The form, direct saves and downloaded JSONC retain the reference expressions. For a literal `var(accent)` in an enabled text field, write `"\\var(accent)"` in JSONC. Files without `variables` retain their original strings.
+
 ## Filter relationships by character name
 
 In **編集 → 関係**, type in **キャラクター名で検索** to filter the list by either endpoint’s display name. It matches part of a name and ignores letter case. Japanese IME input updates the list when composition is committed. Clear the field to show every relationship. Filtering leaves the current form open, even when its relationship is hidden from the list. The query stays with the open configuration in memory and clears when a configuration is opened.

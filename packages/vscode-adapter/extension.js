@@ -55,6 +55,7 @@ function activate(context) {
       }));
       panel.title = `相関図: ${graph?.title || describe(document.uri)}`;
       post({ type: 'update', graph, config, documentVersion: document.version, issues: issues.map(issue => ({ ...issue, line: document.positionAt(issue.offset).line + 1 })), fileName: describe(document.uri), dirty: document.isDirty });
+      return { graph, config };
     }
     async function flush() {
       clearTimeout(stateTimer); if (!dirtyView || blocked) return;
@@ -127,7 +128,7 @@ function activate(context) {
             viewState = updatedView; dirtyView = true; revision++;
             post({ type: 'init', viewState, fileName: describe(store.uri), deferLayout: true }); await track(flush());
           }
-          update(); reply({ ok: true, index: next.index, config: parseConfig(document.getText()).config, documentVersion: document.version });
+          reply({ ok: true, index: next.index, ...update(), documentVersion: document.version });
         } catch (error) { update(); reply({ ok: false, message: String(error.message || error) }); }
         finally { editing = false; }
       }

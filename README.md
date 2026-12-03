@@ -9,7 +9,7 @@ Create and edit relationship charts for characters, groups, and ideas in desktop
 
 ## Web editor
 
-Extract the entire `dist/character-relationship-chart-web-edge-bend-2026-12-03.zip` and open `index.html` in a desktop browser. The sample opens at startup. Choose **設定を開く** or drop a UTF-8 JSONC or JSON file, optionally with its matching `.view.json`. No server, VS Code, Node.js, or Internet connection is required to use the extracted files.
+Extract the entire `dist/character-relationship-chart-web-config-variables-2026-12-04.zip` and open `index.html` in a desktop browser. The sample opens at startup. Choose **設定を開く** or drop a UTF-8 JSONC or JSON file, optionally with its matching `.view.json`. No server, VS Code, Node.js, or Internet connection is required to use the extracted files.
 
 Use **編集** to edit people, groups, relationships, and the chart title. **反映** applies the form. Close the editor and choose **設定をダウンロード** to download the applied JSONC. Download display data separately as `<source filename>.view.json` to restore layout, zoom, camera, and display options. In browsers that provide file pickers and writable handles, you can explicitly open and save the original configuration and display files. Direct saves compare the original bytes and stop when they detect external changes or cannot verify the result. Downloads remain available when direct saving is unavailable or fails.
 
@@ -19,13 +19,15 @@ At Stage 10, the extracted ZIP was tested on Windows 11 in Chrome 158.0.8127.37,
 
 ## VS Code extension
 
-Install `dist/character-relationship-chart-edge-bend-2026-12-03.vsix` via **Extensions → … → Install from VSIX** in desktop VS Code 1.85 or later, then run **Developer: Reload Window**. Run **Character Relationship Chart: サンプル設定を作成** from the Command Palette to create and open a sample. Open an existing `.jsonc` with **相関図を表示** from its context menu. Existing `*.relations.json` files also have a context menu entry. Other JSON files can be selected from the command palette.
+Install `dist/character-relationship-chart-config-variables-2026-12-04.vsix` via **Extensions → … → Install from VSIX** in desktop VS Code 1.85 or later, then run **Developer: Reload Window**. Run **Character Relationship Chart: サンプル設定を作成** from the Command Palette to create and open a sample. Open an existing `.jsonc` with **相関図を表示** from its context menu. Existing `*.relations.json` files also have a context menu entry. Other JSON files can be selected from the command palette.
 
 Use **保存して反映** to apply and save GUI edits, and use Undo in the source text editor to undo them. The extension saves chart positions and display options alongside the source. Use the chart's **⋯** menu to save or reload display data, change or reset the layout, or save the entire chart as SVG. The extension checks for unsaved or externally changed content before overwriting it.
 
 The extension ID is `local.character-relationship-chart`, with version `0.1.0`. The command IDs are `characterRelationshipChart.open`, `characterRelationshipChart.createSample` and `characterRelationshipChart.migrateLegacy`. Identify this VSIX by filename and checksum. [Installation and migration details in Japanese](README-ja.md#拡張機能の識別子と旧版からの切り替え)
 
 ## Shared data and features
+
+Define reusable strings in the top-level `variables` object of a JSONC file, then use a whole-field reference such as `"color": "var(accent)"`. Variables work in titles, labels, descriptions and colors. Add or change definitions in a text editor. The chart and editor lists show resolved values, and the GUI fields and saved JSONC retain the reference expressions. Existing files without `variables` keep their original text. [Syntax and examples](docs/DATA_FORMAT.md#設定ファイルの変数)
 
 In **編集 → 関係**, type in **キャラクター名で検索** to filter the list by either endpoint’s display name. It matches part of a name and ignores letter case. Japanese IME input updates the list when composition is committed. Clear the field to show every relationship. Filtering leaves the current form open, even when its relationship is hidden from the list. The query stays with the open configuration in memory and clears when a configuration is opened.
 

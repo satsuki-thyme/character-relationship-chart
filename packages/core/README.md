@@ -15,7 +15,7 @@ if (!result.issues.length) {
 
 | Export | Contract |
 | --- | --- |
-| `parseConfig(text)` | Parses and validates JSONC. Returns `issues` with UTF-16 source offsets and lengths; successful results also contain the original `config` and normalized `graph`. |
+| `parseConfig(text)` | Parses and validates JSONC. Returns `issues` with UTF-16 source offsets and lengths; successful results also contain the original `config` (including variable definitions and references) and normalized `graph`. |
 | `editConfig(text, operation)` | Returns edited JSONC `text`, `config`, optional `rename`, and the resulting `index`. Preserves unaffected comments and formatting where possible; inserting or deleting items can reformat adjacent spans. Throws for invalid operations or results. |
 | `normalizeState(value, legacy = false)` | Validates and copies display-state data. Legacy mode retains the existing migration rules. |
 | `parseState(text)` | Reads strict JSON display-state text, accepts a leading BOM, enforces the 200,000-character limit and validates its fields. Throws for invalid input. |

@@ -13,6 +13,7 @@
   const version = value => Number.isSafeInteger(value) && value >= 0;
   const config = value => object(value) && Array.isArray(value.nodes) && Array.isArray(value.edges);
   const optionalText = value => value === undefined || typeof value === 'string';
+  const optionalGraph = value => value === undefined || (config(value) && Array.isArray(value.groups));
   function valid(message) {
     if (!object(message)) return false;
     if (message.type === 'init') return object(message.viewState) && optionalText(message.fileName);
@@ -20,9 +21,9 @@
     if (message.type === 'update') return version(message.documentVersion) && Array.isArray(message.issues)
       && message.issues.every(issue => object(issue) && typeof issue.message === 'string' && Number.isFinite(issue.line))
       && (message.config === undefined || config(message.config))
-      && (message.graph === undefined || (config(message.graph) && Array.isArray(message.graph.groups)));
+      && optionalGraph(message.graph);
     if (message.type === 'editResult') return version(message.requestId) && typeof message.ok === 'boolean'
-      && (message.ok ? config(message.config) && version(message.documentVersion) : optionalText(message.message));
+      && (message.ok ? config(message.config) && optionalGraph(message.graph) && version(message.documentVersion) : optionalText(message.message));
     return false;
   }
   function receive(event) {

@@ -123,6 +123,10 @@ ZIPは既存の同名ファイルへの上書きを拒否する。別フォル�
 
 第10段階時点のWebの配布対象は上記ZIPと `dist/character-relationship-chart-stage10-2026-12-03-SHA256SUMS.txt`。VS Codeは第9段階の `dist/character-relationship-chart-stage9-2026-12-03.vsix` を使う。公開指示を受けた後に、公開先・公開範囲・掲載文面を確定し、添付後に利用者と同じ経路からZIPを取得してハッシュを照合する。
 
+## 保留課題の第3工程の配布物（2026-12-04 JST）
+
+`dist/character-relationship-chart-web-config-variables-2026-12-04.zip` と `dist/character-relationship-chart-config-variables-2026-12-04.vsix` をこの工程の配布物とする。同じmanifest版 0.1.0 のため、ファイル名と `dist/character-relationship-chart-config-variables-2026-12-04-SHA256SUMS.txt` で識別する。Web ZIPは全展開して `index.html` を開く。[変更明細](../change-details/character-relationship-chart-config-variables-2026-12-04-ja.md)
+
 ## 保留課題の第2工程の配布物（2026-12-03 JST）
 
 `dist/character-relationship-chart-web-edge-bend-2026-12-03.zip` と `dist/character-relationship-chart-edge-bend-2026-12-03.vsix` を使います。照合用のハッシュ一覧は `dist/character-relationship-chart-edge-bend-2026-12-03-SHA256SUMS.txt` です。VSIXの拡張IDは `local.character-relationship-chart`、アプリ版は0.1.0です。インストール後は **Developer: Reload Window** を実行してください。手動湾曲を含む表示データは version 2 になり、旧版では読み込めません。 [ローカル配布の確認手順](../TESTING.md) · [VS Code の配布手順](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#packaging-extensions)
