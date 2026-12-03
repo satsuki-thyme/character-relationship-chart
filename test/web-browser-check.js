@@ -20,7 +20,7 @@ const { parseConfig } = require('../packages/core/config');
     const page = await context.newPage(), errors = [], requests = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
-    await page.goto(pathToFileURL(path.join(out, 'index.html')).href);
+    await page.goto(pathToFileURL(path.join(out, 'index.html')).href + '?lang=ja');
     await page.waitForFunction(() => document.querySelectorAll('.node').length === 6);
     assert.equal(await page.locator('.edge').count(), 8);
     for (const id of ['config-editor', 'save-view', 'reload-view', 'open-view', 'open-source']) assert.equal(await page.locator('#' + id).isVisible(), false);

@@ -2,6 +2,7 @@
 [hidden] { display: none !important; }
 .web-bar { flex: 0 0 auto; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--panel); }
 .web-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 9px; }
+.web-heading a { color: var(--accent); font-size: 12px; }
 .web-heading strong { font-size: 15px; }
 .web-heading span { font-size: 11px; color: var(--accent); }
 .web-actions { display: flex; flex-wrap: wrap; gap: 7px; }

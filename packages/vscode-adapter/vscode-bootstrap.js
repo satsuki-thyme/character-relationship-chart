@@ -1,5 +1,7 @@
-/* global acquireVsCodeApi, createVsCodeHost, RelationsUi */
+/* global acquireVsCodeApi, createVsCodeHost, RelationsUi, RelationsLocalization */
 (() => {
   'use strict';
-  RelationsUi(createVsCodeHost(acquireVsCodeApi(), window));
+  const locale = document.documentElement.lang;
+  const t = RelationsLocalization.createTranslator(locale);
+  RelationsUi(createVsCodeHost(acquireVsCodeApi(), window, t), { locale, t });
 })();

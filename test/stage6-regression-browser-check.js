@@ -45,7 +45,7 @@ async function pan(page) {
   const group = async (label, fn) => { try { await fn(); report.checks.push(label); } catch(error) { report.failures.push({ label, error: error.stack }); } };
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, offline: true });
-    const url = pathToFileURL(path.join(out,'index.html')).href;
+    const url = pathToFileURL(path.join(out,'index.html')).href + '?lang=ja';
     await group('Web auto/circle, all positions, zoom, pan, details/focus: actual JSON and restored DOM agree', async () => {
       const page = await context.newPage(), errors = [], requests = [];
       page.on('pageerror',e=>errors.push(e.message)); page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});

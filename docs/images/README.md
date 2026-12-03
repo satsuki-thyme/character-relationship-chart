@@ -1,17 +1,7 @@
-# スクリーンショット
+# Screenshots / スクリーンショット
 
-現行版の実機スクリーンショットはまだありません。
+The public README screenshots show the bundled fictional samples in the English and Japanese Web editor. Recreate them from an extracted build using a desktop browser with no unrelated tabs or visible personal information. Capture the chart and the character editor in both languages.
 
-1. VSIXをデスクトップ版VS Codeへインストールします。
-2. 公開用サンプルを別の作業フォルダへコピーし、「相関図を表示」で開きます。
-3. 「全体」で図を収め、`preview.png` としてこのフォルダへ保存します。
-4. 「編集」→「キャラクター」で複数所属が見える状態を `editor.png` として保存します。
-5. タイトルバー・ファイルパス・他のタブ・通知に個人情報や作品データがないか確認します。
-6. 画像を置いてから、ルートREADMEの「画面例」に次の記述を追加します。
+公開READMEの画像は、Web版の英語・日本語それぞれで同梱の架空サンプルを開いて撮影しています。再撮影時は展開した配布物を使い、作品データや個人情報が写らない状態で、図とキャラクター編集画面を撮影してください。
 
-```markdown
-![Character Relationship Chartの表示例](docs/images/preview.png)
-![キャラクターのGUI編集](docs/images/editor.png)
-```
-
-`verification/` は開発時の記録用で公開対象外です。公開用画像だけをこのフォルダへ置いてください。
+The historical acceptance screenshots retain their existing paths. / 過去の受入記録用画像は元の参照先で保管します。

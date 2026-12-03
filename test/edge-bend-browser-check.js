@@ -62,7 +62,7 @@ async function run(browser, output) {
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (/^https?:/.test(request.url())) network.push(request.url()); });
   page.on('dialog', dialog => dialog.accept());
-  await page.goto(pathToFileURL(path.join(output, 'index.html')).href);
+  await page.goto(pathToFileURL(path.join(output, 'index.html')).href + '?lang=ja');
   const open = async view => {
     await page.locator('#web-files').setInputFiles(inputs(view));
     await page.waitForFunction(() => document.querySelector('#web-file').textContent === 'bend-fixture.jsonc + bend-fixture.jsonc.view.json' &&

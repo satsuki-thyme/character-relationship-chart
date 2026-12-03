@@ -1,5 +1,7 @@
 # データ仕様
 
+[English](DATA_FORMAT-en.md)
+
 実装の正本は `packages/core/config.js`（本体データの検証）、`packages/core/view-state.js`（表示データ）、`packages/core/graph.js`（座標・線の計算）です。Schemaは `schema/` にあります。アプリ版0.1.0、設定本体の `version: 1`、表示データの `version: 1`／`version: 2` は別に管理します。
 
 ## 本体ファイル

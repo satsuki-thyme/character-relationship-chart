@@ -9,6 +9,7 @@ const files = [
   'README.md',
   'THIRD_PARTY_NOTICES.md',
   'app.js',
+  'characters.en.relations.jsonc',
   'characters.relations.jsonc',
   'index.html',
   'jsonc-parser-LICENSE.txt',

@@ -1,10 +1,9 @@
+'use strict';
 /* global module */
 (function (root, factory) {
-  'use strict';
   if (typeof module === 'object' && module.exports) module.exports = factory;
   else root.createVsCodeHost = factory;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function createVsCodeHost(api, events) {
-  'use strict';
+})(typeof globalThis !== 'undefined' ? globalThis : this, function createVsCodeHost(api, events, t = (message, ...args) => message.replace(/\{(\d+)\}/g, (_, index) => String(args[index]))) {
   // The API stays in this closure. Shared UI only receives the host contract.
   const listeners = { update: new Set(), init: new Set(), storage: new Set() };
   const pending = new Map();
@@ -37,12 +36,12 @@
     for (const listener of listeners[message.type]) listener(message);
   }
   function subscribe(type, listener) {
-    if (disposed) throw new Error('画面は既に閉じられています。');
+    if (disposed) throw new Error(t("画面は既に閉じられています。"));
     listeners[type].add(listener);
     return () => listeners[type].delete(listener);
   }
   function send(message) {
-    if (disposed) throw new Error('画面は既に閉じられています。');
+    if (disposed) throw new Error(t("画面は既に閉じられています。"));
     api.postMessage(message);
   }
   function dispose() {
@@ -51,7 +50,7 @@
     events.removeEventListener('message', receive);
     events.removeEventListener('pagehide', dispose);
     for (const set of Object.values(listeners)) set.clear();
-    for (const request of pending.values()) request.reject(new Error('画面が閉じられたため、保存結果を確認できませんでした。'));
+    for (const request of pending.values()) request.reject(new Error(t("画面が閉じられたため、保存結果を確認できませんでした。")));
     pending.clear();
   }
   // Retire legacy Webview persistence; the sidecar remains the only view store.
@@ -70,7 +69,7 @@
     openSource: () => send({ type: 'openSource' }),
     exportSvg: svg => send({ type: 'export', svg }),
     editConfig(operation, baseVersion) {
-      if (disposed) return Promise.reject(new Error('画面は既に閉じられています。'));
+      if (disposed) return Promise.reject(new Error(t("画面は既に閉じられています。")));
       const requestId = ++serial;
       return new Promise((resolve, reject) => {
         pending.set(requestId, { resolve, reject });

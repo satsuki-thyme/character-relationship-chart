@@ -1,4 +1,5 @@
 'use strict';
+const { japanese } = require('./localization');
 const jsonc = require('jsonc-parser');
 const { parseConfig } = require('./config');
 const fields = {
@@ -7,14 +8,14 @@ const fields = {
   groups: ['id', 'label', 'color'],
   edges: ['from', 'to', 'label', 'description', 'color', 'arrow', 'style', 'setId', 'shape']
 };
-function editConfig(text, operation) {
-  const parsed = parseConfig(text);
-  if (!parsed.config) throw new Error('設定にエラーがあります。設定ファイルを修正してから編集してください。');
+function editConfig(text, operation, t = japanese) {
+  const parsed = parseConfig(text, t);
+  if (!parsed.config) throw new Error(t("設定にエラーがあります。設定ファイルを修正してから編集してください。"));
   const { kind, action, index, value } = operation || {};
-  if (!Object.hasOwn(fields, kind) || !['save', 'add', 'delete'].includes(action) || (kind === 'general' && action !== 'save')) throw new Error('未対応の編集操作です。');
+  if (!Object.hasOwn(fields, kind) || !['save', 'add', 'delete'].includes(action) || (kind === 'general' && action !== 'save')) throw new Error(t("未対応の編集操作です。"));
   const data = parsed.config, list = data[kind] || [];
-  if (kind !== 'general' && action !== 'add' && (!Number.isInteger(index) || index < 0 || index >= list.length)) throw new Error('編集対象が見つかりません。設定を再読込してください。');
-  if (action !== 'delete' && (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(k => !fields[kind].includes(k)))) throw new Error('編集する項目が不正です。');
+  if (kind !== 'general' && action !== 'add' && (!Number.isInteger(index) || index < 0 || index >= list.length)) throw new Error(t("編集対象が見つかりません。設定を再読込してください。"));
+  if (action !== 'delete' && (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(k => !fields[kind].includes(k)))) throw new Error(t("編集する項目が不正です。"));
   // Apply each change against the preceding text; unchanged comments and properties stay intact.
   const indent = text.match(/\n([\t ]+)"/), eol = text.includes('\r\n') ? '\r\n' : '\n';
   const options = { formattingOptions: { insertSpaces: !indent?.[1].includes('\t'), tabSize: indent?.[1].length || 2, eol } };
@@ -55,7 +56,7 @@ function editConfig(text, operation) {
       if ((action !== 'save' || i !== index) && edge.setId === value.setId && edge.shape && edge.shape !== 'auto' && edge.shape !== value.shape) set(['edges', i, 'shape'], value.shape);
     });
   }
-  const result = parseConfig(text);
+  const result = parseConfig(text, t);
   if (result.issues.length) throw new Error(result.issues.slice(0, 4).map(e => e.message).join('\n'));
   return { text, rename, config: result.config, index: action === 'add' ? (result.config[kind]?.length || 1) - 1 : action === 'delete' ? null : index };
 }

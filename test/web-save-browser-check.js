@@ -31,7 +31,7 @@ const { parseConfig } = require('../packages/core/config');
       };
       window.showOpenFilePicker = async () => [window.fakeHandle];
     });
-    await page.goto(pathToFileURL(path.join(out, 'index.html')).href);
+    await page.goto(pathToFileURL(path.join(out, 'index.html')).href + '?lang=ja');
     await page.waitForFunction(() => document.querySelectorAll('.node').length === 6);
     assert.equal(await page.locator('#web-save').isEnabled(), false);
     await page.locator('#web-direct-open').click(); await page.waitForFunction(() => document.getElementById('web-file').textContent === '人物.jsonc');

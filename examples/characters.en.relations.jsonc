@@ -1,0 +1,138 @@
+{
+  // This sample depicts fictional characters and is unrelated to existing works or real people.
+  // Copy this file before editing. The open chart updates when the configuration changes.
+  "version": 1,
+  "title": "Journey by Starlight",
+  "description": "Traveling companions and conflicting loyalties in the royal capital.",
+  "layout": "auto", // auto: automatic layout / circle: circular layout
+  // Use groups for multiple memberships. The first group supplies the character border color.
+  "groups": [
+    {
+      "id": "party",
+      "label": "Travelers",
+      "color": "#55b8ad"
+    },
+    {
+      "id": "court",
+      "label": "Royal Capital",
+      "color": "#c29de8"
+    },
+    {
+      "id": "guild",
+      "label": "Trade Guild",
+      "color": "#e4b66a"
+    },
+    {
+      "id": "explorers",
+      "label": "Explorers",
+      "color": "#78aee8"
+    }
+  ],
+  // id identifies a character. label is the name shown on the chart.
+  // Set both x and y to fix a character’s position.
+  "nodes": [
+    {
+      "id": "alto",
+      "label": "Alto",
+      "groups": [
+        "party",
+        "explorers"
+      ],
+      "description": "The protagonist, a swordsman searching for his missing mentor."
+    },
+    {
+      "id": "lina",
+      "label": "Lina",
+      "groups": [
+        "party",
+        "explorers"
+      ],
+      "description": "A mage and Alto’s childhood friend. She is keeping a secret from him."
+    },
+    {
+      "id": "kai",
+      "label": "Kai",
+      "group": "party",
+      "description": "The party’s guide, formerly a knight of the royal capital."
+    },
+    {
+      "id": "elna",
+      "label": "Elna",
+      "group": "court",
+      "description": "A princess who contacts the travelers while concealing her identity."
+    },
+    {
+      "id": "noah",
+      "label": "Noah",
+      "group": "court",
+      "description": "A royal guard and Kai’s former colleague."
+    },
+    {
+      "id": "mira",
+      "label": "Mira",
+      "group": "guild",
+      "description": "A well-informed merchant with contacts among the travelers and in the capital."
+    }
+  ],
+  // setId: give lines between the same two characters a shared ID to draw them in parallel.
+  // arrow: forward (one direction) / both (both directions) / none (no arrows)
+  // shape: auto (automatic) / straight / curved
+  // style: solid / dashed / dotted
+  "edges": [
+    {
+      "from": "alto",
+      "to": "lina",
+      "label": "Childhood pals",
+      "setId": "alto-lina",
+      "shape": "straight",
+      "arrow": "none"
+    },
+    {
+      "from": "lina",
+      "to": "alto",
+      "label": "Secret affection",
+      "setId": "alto-lina",
+      "color": "#e797b0",
+      "style": "dashed"
+    },
+    {
+      "from": "alto",
+      "to": "kai",
+      "label": "Trust",
+      "arrow": "both"
+    },
+    {
+      "from": "elna",
+      "to": "alto",
+      "label": "Search request",
+      "shape": "curved",
+      "color": "#c29de8"
+    },
+    {
+      "from": "noah",
+      "to": "elna",
+      "label": "Protects"
+    },
+    {
+      "from": "kai",
+      "to": "noah",
+      "label": "Ex-colleagues",
+      "arrow": "none",
+      "style": "dashed"
+    },
+    {
+      "from": "mira",
+      "to": "alto",
+      "label": "Offers intel",
+      "color": "#e4b66a",
+      "style": "dotted"
+    },
+    {
+      "from": "mira",
+      "to": "elna",
+      "label": "Trades with",
+      "arrow": "both",
+      "color": "#e4b66a"
+    }
+  ]
+}

@@ -37,7 +37,7 @@ async function connected(source = sample) {
     w.requestAnimationFrame = fn => w.setTimeout(fn, 0);
     panel.webview.postMessage = async message => { w.dispatchEvent(new w.MessageEvent('message', { data: structuredClone(message) })); return true; };
     w.acquireVsCodeApi = () => ({ setState() {}, postMessage(message) { outgoing.push(structuredClone(message)); queue = queue.then(() => panel.receive(structuredClone(message))); } });
-    for (const file of ['packages/core/graph.js', 'packages/ui/editor.js', 'packages/ui/main.js', 'packages/vscode-adapter/vscode-host.js', 'packages/vscode-adapter/vscode-bootstrap.js']) w.eval(fs.readFileSync(path.join(root, file), 'utf8'));
+    for (const file of ['packages/core/graph.js', 'packages/core/localization.js', 'packages/ui/editor.js', 'packages/ui/main.js', 'packages/vscode-adapter/vscode-host.js', 'packages/vscode-adapter/vscode-bootstrap.js']) w.eval(fs.readFileSync(path.join(root, file), 'utf8'));
     current = { w, panel, dom }; await flush();
   }
   await open();

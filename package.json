@@ -1,7 +1,7 @@
 {
   "name": "character-relationship-chart",
   "displayName": "Character Relationship Chart",
-  "description": "JSON / JSONCから人物相関図を表示し、人物・グループ・関係をGUIで編集するVS Code拡張です。",
+  "description": "%extension.description%",
   "version": "0.1.0",
   "publisher": "local",
   "license": "MIT",
@@ -35,18 +35,18 @@
     "commands": [
       {
         "command": "characterRelationshipChart.open",
-        "title": "相関図を表示",
+        "title": "%command.open%",
         "category": "Character Relationship Chart",
         "icon": "$(type-hierarchy)"
       },
       {
         "command": "characterRelationshipChart.createSample",
-        "title": "サンプル設定を作成",
+        "title": "%command.createSample%",
         "category": "Character Relationship Chart"
       },
       {
         "command": "characterRelationshipChart.migrateLegacy",
-        "title": "旧版データをファイルへ移行",
+        "title": "%command.migrateLegacy%",
         "category": "Character Relationship Chart"
       }
     ],
@@ -92,7 +92,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "check": "node --check apps/vscode-extension/extension.js && node --check packages/ui/main.js && node --check packages/ui/editor.js && node --check packages/vscode-adapter/vscode-host.js && node --check packages/vscode-adapter/vscode-bootstrap.js && node --check packages/web-adapter/host.js && node --check packages/web-adapter/file-access.js && node --check packages/web-adapter/history.js && node --check packages/vscode-adapter/extension.js && node --check packages/vscode-adapter/storage.js && node --check packages/vscode-adapter/webview.js && node --check apps/web/main.js && node --check packages/core/index.js && node --check packages/core/config.js && node --check packages/core/edit.js && node --check packages/core/view-state.js && node --check packages/core/graph.js && node --check scripts/build-web.js",
+    "check": "node --check apps/vscode-extension/extension.js && node --check packages/ui/main.js && node --check packages/ui/editor.js && node --check packages/vscode-adapter/vscode-host.js && node --check packages/vscode-adapter/vscode-bootstrap.js && node --check packages/web-adapter/host.js && node --check packages/web-adapter/file-access.js && node --check packages/web-adapter/history.js && node --check packages/vscode-adapter/extension.js && node --check packages/vscode-adapter/storage.js && node --check packages/vscode-adapter/webview.js && node --check apps/web/main.js && node --check packages/core/index.js && node --check packages/core/localization.js && node --check packages/core/config.js && node --check packages/core/edit.js && node --check packages/core/view-state.js && node --check packages/core/graph.js && node --check scripts/build-web.js",
     "package": "vsce package --out character-relationship-chart.vsix",
     "build:web": "node scripts/build-web.js",
     "test:web": "node --test test/web-dom-check.js"

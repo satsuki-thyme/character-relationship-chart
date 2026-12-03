@@ -24,7 +24,7 @@ const { buildWeb } = require('../scripts/build-web');
       window.showOpenFilePicker = async () => { if (t.pickerCancel) throw new DOMException('cancelled', 'AbortError'); return [t.handle]; };
       Storage.prototype.setItem = () => { throw new Error('unexpected persistence'); };
     });
-    await page.goto(pathToFileURL(path.join(out, 'index.html')).href);
+    await page.goto(pathToFileURL(path.join(out, 'index.html')).href + '?lang=ja');
     await page.waitForFunction(() => document.querySelectorAll('.node').length === 6);
     const click = id => page.locator('#' + id).click();
     const stable = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));

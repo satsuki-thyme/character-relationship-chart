@@ -123,6 +123,10 @@ ZIPは既存の同名ファイルへの上書きを拒否する。別フォル�
 
 第10段階時点のWebの配布対象は上記ZIPと `dist/character-relationship-chart-stage10-2026-12-03-SHA256SUMS.txt`。VS Codeは第9段階の `dist/character-relationship-chart-stage9-2026-12-03.vsix` を使う。公開指示を受けた後に、公開先・公開範囲・掲載文面を確定し、添付後に利用者と同じ経路からZIPを取得してハッシュを照合する。
 
+## 保留課題の第5工程の配布物（2026-12-04 JST）
+
+英語・日本語を同梱した `dist/character-relationship-chart-web-localization-2026-12-04.zip` と `dist/character-relationship-chart-localization-2026-12-04.vsix` を配布用の検証対象とする。同じアプリ版0.1.0のため、ファイル名と `dist/character-relationship-chart-localization-2026-12-04-SHA256SUMS.txt` で識別する。[変更明細](../change-details/character-relationship-chart-localization-2026-12-04-ja.md)
+
 ## 保留課題の第4工程の配布物（2026-12-04 JST）
 
 Web ZIPは `dist/character-relationship-chart-web-sample-format-2026-12-04.zip`、VSIXは `dist/character-relationship-chart-sample-format-2026-12-04.vsix`。同じアプリ版をファイル名と `dist/character-relationship-chart-sample-format-2026-12-04-SHA256SUMS.txt` で識別する。[変更明細](../change-details/character-relationship-chart-sample-format-2026-12-04-ja.md)

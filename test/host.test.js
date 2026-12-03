@@ -70,7 +70,7 @@ test('Webview composition supplies nonce-protected adapter scripts and local sha
   const webview = { asWebviewUri: value => value, cspSource: 'https://local.test' };
   const html = getHtml(webview, {}, Uri);
   const scripts = [...html.matchAll(/<script nonce="([^"]+)" src="([^"]+)"><\/script>/g)];
-  assert.deepEqual(scripts.map(match => path.basename(match[2])), ['graph.js', 'editor.js', 'main.js', 'vscode-host.js', 'vscode-bootstrap.js']);
+  assert.deepEqual(scripts.map(match => path.basename(match[2])), ['graph.js', 'localization.js', 'editor.js', 'main.js', 'vscode-host.js', 'vscode-bootstrap.js']);
   assert.equal(new Set(scripts.map(match => match[1])).size, 1);
   assert.ok(html.includes(`script-src &#39;nonce-${scripts[0][1]}&#39;`)); assert.doesNotMatch(html, /unsafe-inline/);
   assert.ok(html.includes(fs.readFileSync(path.join(__dirname, '../packages/ui/ui.html'), 'utf8')));

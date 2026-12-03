@@ -1,18 +1,32 @@
 /* global RelationsGraph */
 (() => {
   'use strict';
-  window.RelationsUi = (host, { onExportResult = () => {} } = {}) => {
+  function localizeMarkup(document, locale, t) {
+    document.documentElement.lang = locale;
+    const text = document.createTreeWalker(document.body, 4);
+    while (text.nextNode()) {
+      const node = text.currentNode, message = node.nodeValue.trim();
+      if (message) node.nodeValue = node.nodeValue.replace(message, () => t(message));
+    }
+    for (const name of ['title', 'aria-label', 'placeholder']) {
+      for (const element of document.querySelectorAll('[' + name + ']')) {
+        element.setAttribute(name, t(element.getAttribute(name)));
+      }
+    }
+  }
+  window.RelationsUi = (host, { onExportResult = () => {}, locale, t = (message, ...args) => message.replace(/\{(\d+)\}/g, (_, index) => String(args[index])) } = {}) => {
     const G = RelationsGraph, NS = 'http://www.w3.org/2000/svg';
+    if (locale) localizeMarkup(document, locale, t);
     const $ = id => document.getElementById(id);
     // Omitted capabilities retain the existing full-featured host contract.
     const capabilities = { edit: true, viewStorage: true, openSource: true, exportSvg: true, ...host.capabilities };
-    const editor = capabilities.edit ? window.RelationsEditor(host) : null;
+    const editor = capabilities.edit ? window.RelationsEditor(host, t) : null;
     for (const [enabled, ids] of [
       [capabilities.edit, ['edit-config', 'config-editor']],
       [capabilities.viewStorage, ['save-view', 'reload-view', 'open-view', 'storage-file', 'storage-status', 'storage-error']],
       [capabilities.openSource, ['open-source']], [capabilities.exportSvg, ['export']]
     ]) if (!enabled) for (const id of ids) { $(id).hidden = true; if ('disabled' in $(id)) $(id).disabled = true; }
-    if (!capabilities.edit) $('empty').textContent = '人物・項目がありません。別の設定ファイルを読み込んでください。';
+    if (!capabilities.edit) $('empty').textContent = t("人物・項目がありません。別の設定ファイルを読み込んでください。");
     const svg = $('canvas'), viewport = $('viewport');
     let state = { version: 1 }, graph, positioned = [], paths = [], selected = null, drag = null;
     let camera = { x: 0, y: 0, scale: 1 }, hasCamera = false, pendingFrame = false;
@@ -102,7 +116,7 @@
         const marker = svgEl('marker', { id: `arrow-${edge.index}`, markerWidth: 9, markerHeight: 9, refX: 8, refY: 4.5, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse', viewBox: '0 0 9 9' });
         marker.append(svgEl('path', { d: 'M 0 0 L 9 4.5 L 0 9 z', fill: color })); defs.append(marker);
         const from = graph.nodes.find(n => n.id === edge.from), to = graph.nodes.find(n => n.id === edge.to);
-        const relationship = `${from.label} ${edge.arrow === 'both' ? '↔' : edge.arrow === 'none' ? '―' : '→'} ${to.label}: ${edge.label || '関係'}`;
+        const relationship = `${from.label} ${edge.arrow === 'both' ? '↔' : edge.arrow === 'none' ? '―' : '→'} ${to.label}: ${edge.label || t("関係")}`;
         const group = svgEl('g', { class: route.bend ? 'edge bendable' : 'edge', 'data-edge': edge.index, tabindex: '0', role: 'button', 'aria-label': relationship });
         group.append(svgEl('title', {}, `${relationship}${edge.description ? '\n' + edge.description : ''}`));
         const line = svgEl('path', { class: 'edge-line', d: route.d, stroke: color, 'stroke-linejoin': 'round' });
@@ -164,11 +178,11 @@
     }
     function describeSelection() {
       const box = $('detail-content'); box.replaceChildren();
-      if (!graph) { box.append(el('p', 'detail-note', '設定ファイルを読み込んでいます。')); return; }
+      if (!graph) { box.append(el('p', 'detail-note', t("設定ファイルを読み込んでいます。"))); return; }
       if (!selected) {
-        box.append(el('h2', 'detail-heading', 'つながりを読む'), el('p', 'detail-note', '人物や関係線を選ぶと、ここに詳しい情報を表示します。'));
+        box.append(el('h2', 'detail-heading', t("つながりを読む")), el('p', 'detail-note', t("人物や関係線を選ぶと、ここに詳しい情報を表示します。")));
         const help = el('div', 'detail-help');
-        for (const text of [graph.description, '人物をドラッグして、見やすい位置へ。', '空白をドラッグして、図全体を移動。', capabilities.viewStorage ? '配置・倍率などは、設定の隣の .view.json に自動保存します。2つのファイルを一緒に共有できます。' : capabilities.viewCapture ? '配置・倍率・表示状態は「表示データをダウンロード」または明示的な保存で .view.json に持ち出せます。設定本体と一緒に保管してください。' : '配置・倍率の変更はこの画面だけに反映され、保存されません。'].filter(Boolean)) help.append(el('p', '', text));
+        for (const text of [graph.description, t("人物をドラッグして、見やすい位置へ。"), t("空白をドラッグして、図全体を移動。"), capabilities.viewStorage ? t("配置・倍率などは、設定の隣の .view.json に自動保存します。2つのファイルを一緒に共有できます。") : capabilities.viewCapture ? t("配置・倍率・表示状態は「表示データをダウンロード」または明示的な保存で .view.json に持ち出せます。設定本体と一緒に保管してください。") : t("配置・倍率の変更はこの画面だけに反映され、保存されません。")].filter(Boolean)) help.append(el('p', '', text));
         box.append(help); return;
       }
       if (selected.kind === 'node') {
@@ -176,33 +190,33 @@
         if (!node) { selected = null; describeSelection(); return; }
         const groups = groupsFor(node), groupLabel = groups.map(g => g.label).join(' / ');
         for (const group of groups) box.append(badge(group.label, group.color));
-        box.append(el('h2', 'detail-heading', node.label), el('p', 'detail-note', node.description || '説明はまだありません。'), el('div', 'detail-id', `ID: ${node.id}`));
-        if (editor) { const editButton = el('button', 'detail-edit', 'このキャラクターを編集'); editButton.addEventListener('click', () => editor.open('nodes', node.id)); box.append(editButton); }
+        box.append(el('h2', 'detail-heading', node.label), el('p', 'detail-note', node.description || t("説明はまだありません。")), el('div', 'detail-id', `ID: ${node.id}`));
+        if (editor) { const editButton = el('button', 'detail-edit', t("このキャラクターを編集")); editButton.addEventListener('click', () => editor.open('nodes', node.id)); box.append(editButton); }
         const related = graph.edges.filter(e => e.from === node.id || e.to === node.id);
-        box.append(el('div', 'detail-section', `つながり · ${related.length}`));
+        box.append(el('div', 'detail-section', t("つながり · {0}", related.length)));
         for (const edge of related) {
           const other = graph.nodes.find(n => n.id === (edge.from === node.id ? edge.to : edge.from));
           const direction = edge.arrow === 'both' ? '↔' : edge.arrow === 'none' ? '―' : edge.from === node.id ? '→' : '←';
           const button = el('button', 'relation-item', `${direction} ${other.label}`);
-          button.append(el('small', '', edge.label || '関係')); button.addEventListener('click', () => select({ kind: 'edge', index: edge.index })); box.append(button);
+          button.append(el('small', '', edge.label || t("関係"))); button.addEventListener('click', () => select({ kind: 'edge', index: edge.index })); box.append(button);
         }
       } else {
         const edge = graph.edges.find(e => e.index === selected.index);
         if (!edge) { selected = null; describeSelection(); return; }
-        box.append(el('h2', 'detail-heading', edge.label || '関係'));
+        box.append(el('h2', 'detail-heading', edge.label || t("関係")));
         const direction = edge.arrow === 'both' ? '↔' : edge.arrow === 'none' ? '―' : '→';
         for (const [i, id] of [edge.from, edge.to].entries()) {
           if (i) box.append(el('p', 'detail-note', direction));
           const node = graph.nodes.find(n => n.id === id), button = el('button', 'relation-item', node.label);
           button.addEventListener('click', () => select({ kind: 'node', id })); box.append(button);
         }
-        box.append(el('p', 'detail-note', edge.description || 'この関係の説明はまだありません。'));
-        if (editor) { const editButton = el('button', 'detail-edit', 'この関係を編集'); editButton.addEventListener('click', () => editor.open('edges', edge.index)); box.append(editButton); }
-        box.append(el('div', 'detail-id', `線の形: ${{ auto: '自動', straight: '直線', curved: '曲線' }[edge.shape || 'auto']}`));
-        if (edge.setId) box.append(el('div', 'detail-id', `セットID: ${edge.setId}`));
+        box.append(el('p', 'detail-note', edge.description || t("この関係の説明はまだありません。")));
+        if (editor) { const editButton = el('button', 'detail-edit', t("この関係を編集")); editButton.addEventListener('click', () => editor.open('edges', edge.index)); box.append(editButton); }
+        box.append(el('div', 'detail-id', t("線の形: {0}", { auto: t("自動"), straight: t("直線"), curved: t("曲線") }[edge.shape || 'auto'])));
+        if (edge.setId) box.append(el('div', 'detail-id', t("セットID: {0}", edge.setId)));
         const target = bendTargets.get(edge.index);
         if (target && Object.hasOwn(state.edgeBends || {}, target.key)) {
-          const reset = el('button', 'detail-edit', '湾曲を自動に戻す');
+          const reset = el('button', 'detail-edit', t("湾曲を自動に戻す"));
           reset.id = 'reset-edge-bend';
           reset.disabled = issueMessages.length > 0;
           reset.addEventListener('click', () => {
@@ -242,7 +256,7 @@
         }
         item.setAttribute('aria-pressed', String(selected?.kind === 'edge' && selected.index === index));
       }
-      $('stats').textContent = `${graph.nodes.length} 人物・項目 / ${graph.edges.length} 関係${query ? ` / 検索 ${matches.length} 件` : ''}`;
+      $('stats').textContent = t("{0} 人物・項目 / {1} 関係{2}", graph.nodes.length, graph.edges.length, query ? t(" / 検索 {0} 件", matches.length) : '');
     }
     function applyBends(bends) {
       state = G.withBends(state, bends);
@@ -403,9 +417,9 @@
       if (exporting) return;
       let result;
       if (!capabilities.exportSvg || !graph || !positioned.length || issueMessages.length) {
-        result = { ok: false, message: '設定エラーがなく、人物のある図を開いてからSVGを出力してください。' };
+        result = { ok: false, message: t("設定エラーがなく、人物のある図を開いてからSVGを出力してください。") };
       } else if (capabilities.persistEdits === false && editor?.hasPendingChanges()) {
-        result = { ok: false, message: '未反映の入力があります。反映するか、編集画面で破棄を選んでからSVGを出力してください。入力は保持しています。' };
+        result = { ok: false, message: t("未反映の入力があります。反映するか、編集画面で破棄を選んでからSVGを出力してください。入力は保持しています。") };
       } else {
         exporting = true; syncExport();
         try { result = await host.exportSvg(buildSvg()); }
@@ -467,14 +481,14 @@
     });
     if (capabilities.viewStorage) host.onStorage(message => {
       $('storage-error').hidden = message.status !== 'error';
-      $('storage-error').textContent = message.status === 'error' ? `表示データの保存・読込: ${message.message}　「⋯」から保存先を開くか、配置を再読込できます。` : '';
-      $('storage-status').textContent = message.status === 'error' ? '表示データ未保存' : message.status === 'pending' ? '配置を保存中…' : message.exists ? '配置をファイルに保存済み' : '操作後に配置を自動保存';
+      $('storage-error').textContent = message.status === 'error' ? t("表示データの保存・読込: {0}　「⋯」から保存先を開くか、配置を再読込できます。", message.message) : '';
+      $('storage-status').textContent = message.status === 'error' ? t("表示データ未保存") : message.status === 'pending' ? t("配置を保存中…") : message.exists ? t("配置をファイルに保存済み") : t("操作後に配置を自動保存");
     });
     host.onConfig(message => {
       issueMessages = message.issues || [];
       $('error').hidden = !issueMessages.length;
-      $('error').textContent = issueMessages.length ? `${graph ? '直前の有効な図を表示中。' : ''} 設定を確認してください。\n` + issueMessages.slice(0, 5).map(e => `${e.line}行: ${e.message}`).join('\n') : '';
-      statusText = issueMessages.length ? '設定エラー' : message.dirty ? '未保存の編集を反映中' : '設定を反映済み';
+      $('error').textContent = issueMessages.length ? t("{0} 設定を確認してください。\n", graph ? t("直前の有効な図を表示中。") : '') + issueMessages.slice(0, 5).map(e => t("{0}行: {1}", e.line, e.message)).join('\n') : '';
+      statusText = issueMessages.length ? t("設定エラー") : message.dirty ? t("未保存の編集を反映中") : t("設定を反映済み");
       $('status').textContent = statusText; $('status').title = message.fileName || '';
       $('export').disabled = exporting || !capabilities.exportSvg || issueMessages.length > 0 || !(message.graph || graph)?.nodes.length;
       if (!message.graph) { if (drag?.type === 'bend') cancelDrag(false); return; }

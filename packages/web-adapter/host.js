@@ -1,4 +1,5 @@
 'use strict';
+const { japanese } = require('../core/localization');
 const { parseConfig, LIMITS } = require('../core/config');
 const { editConfig: editText } = require('../core/edit');
 const { parseState, normalizeState, encodeState, VIEW_LIMITS } = require('../core/view-state');
@@ -6,12 +7,12 @@ const { writableHandle, openOriginal, writeOriginal } = require('./file-access')
 const { createHistory } = require('./history');
 const { bendTargets, reconcileBends, withBends } = require('../core/graph');
 
-function readLocalFile(file) {
+function readLocalFile(file, t) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('ファイルを読み込めませんでした。もう一度選択してください。'));
-    reader.onabort = () => reject(new Error('ファイルの読込が中断されました。'));
+    reader.onerror = () => reject(new Error(t("ファイルを読み込めませんでした。もう一度選択してください。")));
+    reader.onabort = () => reject(new Error(t("ファイルの読込が中断されました。")));
     reader.readAsText(file, 'UTF-8');
   });
 }
@@ -32,7 +33,7 @@ function downloadLocalFile(text, fileName, type = 'application/json;charset=utf-
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-function createWebHost({ readText = readLocalFile, downloadText = downloadLocalFile, confirmReplace = () => true, canTravel = () => true } = {}) {
+function createWebHost({ t = japanese, readText = file => readLocalFile(file, t), downloadText = downloadLocalFile, confirmReplace = () => true, canTravel = () => true } = {}) {
   const configListeners = new Set(), viewListeners = new Set(), saveListeners = new Set(), viewSaveListeners = new Set();
   const history = createHistory(), historyListeners = new Set();
   let groupingHistory = false;
@@ -47,9 +48,9 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
   const emit = (set, message) => { for (const callback of set) callback(message); };
   const isView = file => /\.view\.json$/i.test(file.name);
   function check(file, limit) {
-    if (!file || typeof file.name !== 'string' || !Number.isFinite(file.size) || file.size < 0) throw new Error('ファイルを選択してください。');
+    if (!file || typeof file.name !== 'string' || !Number.isFinite(file.size) || file.size < 0) throw new Error(t("ファイルを選択してください。"));
     // Bound allocation before decoding; the core enforces the character limit.
-    if (file.size > limit * 4) throw new Error('ファイルが大きすぎます。');
+    if (file.size > limit * 4) throw new Error(t("ファイルが大きすぎます。"));
   }
   function failure(issues, fileName) {
     // A failed read does not invalidate the still-editable in-memory document.
@@ -82,16 +83,16 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
   }
   const notifySave = () => { emit(saveListeners, saveState()); emit(viewSaveListeners, viewSaveState()); emit(historyListeners, historyState()); };
   function travel(direction) {
-    if (disposed || !current) return { ok: false, message: '先に設定を開いてください。' };
-    if (busy()) return { ok: false, message: '保存中は取り消し・やり直しできません。完了を待ってください。' };
-    if (!canTravel()) return { ok: false, message: '未反映の入力があります。反映するか、編集画面で破棄を選んでから操作してください。入力は保持しています。' };
+    if (disposed || !current) return { ok: false, message: t("先に設定を開いてください。") };
+    if (busy()) return { ok: false, message: t("保存中は取り消し・やり直しできません。完了を待ってください。") };
+    if (!canTravel()) return { ok: false, message: t("未反映の入力があります。反映するか、編集画面で破棄を選んでから操作してください。入力は保持しています。") };
     const previous = history[direction]();
-    if (!previous) return { ok: false, message: '戻せる履歴がありません。' };
+    if (!previous) return { ok: false, message: t("戻せる履歴がありません。") };
     // Versions and pending-read tokens only move forward. Saving destinations,
     // raw bytes, saved snapshots and blocked states are never history entries.
     serial++; version++; documentText = previous.text;
-    viewState = parseState(previous.view); initializingView = false;
-    current = { ...parseConfig(documentText), fileName: current.fileName, documentVersion: version, dirty: documentText !== originalText };
+    viewState = parseState(previous.view, t); initializingView = false;
+    current = { ...parseConfig(documentText, t), fileName: current.fileName, documentVersion: version, dirty: documentText !== originalText };
     viewDirty = !sameView(encodeState(viewState), originalView);
     groupingHistory = true;
     try {
@@ -102,45 +103,45 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
     return { ok: true, documentVersion: version };
   }
   async function checkViewTarget(handle, snapshot) {
-    if (!writableHandle(handle)) throw new Error('この表示データの保存先は直接保存に対応していません。');
+    if (!writableHandle(handle)) throw new Error(t("この表示データの保存先は直接保存に対応していません。"));
     if (handle === target?.handle || (target && typeof handle.isSameEntry === 'function' && await handle.isSameEntry(target.handle))) {
-      throw new Error('設定本体を表示データの保存先にはできません。');
+      throw new Error(t("設定本体を表示データの保存先にはできません。"));
     }
-    if (snapshot.file.name !== viewName()) throw new Error(`表示データの保存先は「${viewName()}」を選択してください。`);
+    if (snapshot.file.name !== viewName()) throw new Error(t("表示データの保存先は「{0}」を選択してください。", viewName()));
   }
   async function openFiles(input, handle = null, viewHandle = null) {
-    if (busy()) return { ok: false, message: '保存中は設定・表示データを切り替えられません。完了を待ってください。' };
+    if (busy()) return { ok: false, message: t("保存中は設定・表示データを切り替えられません。完了を待ってください。") };
     const request = ++serial;
     if (disposed) return { stale: true };
     let source;
     try {
-      const snapshot = handle ? await openOriginal(handle) : null;
-      const viewSnapshot = viewHandle ? await openOriginal(viewHandle, VIEW_LIMITS.text) : null;
+      const snapshot = handle ? await openOriginal(handle, LIMITS.text, t) : null;
+      const viewSnapshot = viewHandle ? await openOriginal(viewHandle, VIEW_LIMITS.text, t) : null;
       if (disposed || request !== serial) return { stale: true };
       if (viewSnapshot) await checkViewTarget(viewHandle, viewSnapshot);
       const files = snapshot ? [snapshot.file] : viewSnapshot ? [viewSnapshot.file] : Array.from(input);
-      if (!files.length || files.length > 2) throw new Error('設定ファイル1つと、任意で対応する .view.json を選択してください。');
+      if (!files.length || files.length > 2) throw new Error(t("設定ファイル1つと、任意で対応する .view.json を選択してください。"));
       for (const file of files) check(file, LIMITS.text);
       const sources = files.filter(file => !isView(file)), views = files.filter(isView);
-      if (sources.length > 1 || views.length > 1) throw new Error('設定ファイルと表示データは、それぞれ1つだけ選択してください。');
+      if (sources.length > 1 || views.length > 1) throw new Error(t("設定ファイルと表示データは、それぞれ1つだけ選択してください。"));
       source = sources[0]; const view = views[0];
-      if (source && !/\.(jsonc|json)$/i.test(source.name)) throw new Error('設定は .jsonc または .json ファイルを選択してください。');
-      if (!source && !current) throw new Error('先に設定ファイルを読み込んでください。');
+      if (source && !/\.(jsonc|json)$/i.test(source.name)) throw new Error(t("設定は .jsonc または .json ファイルを選択してください。"));
+      if (!source && !current) throw new Error(t("先に設定ファイルを読み込んでください。"));
       const sourceName = source?.name || current.fileName;
       if (view) {
-        check(view, VIEW_LIMITS.text);
-        if (view.name !== sourceName + '.view.json') throw new Error(`表示データは「${sourceName}.view.json」を選択してください。`);
+        check(view, VIEW_LIMITS.text, t);
+        if (view.name !== sourceName + '.view.json') throw new Error(t("表示データは「{0}.view.json」を選択してください。", sourceName));
       }
       const [text, viewText] = await Promise.all([source ? (snapshot ? snapshot.text : readText(source)) : null, view ? (viewSnapshot ? viewSnapshot.text : readText(view)) : null]);
       if (disposed || request !== serial) return { stale: true };
-      if (source && typeof text !== 'string') throw new Error('設定を文字列として読み込めませんでした。');
-      const parsed = source ? parseConfig(text) : current;
+      if (source && typeof text !== 'string') throw new Error(t("設定を文字列として読み込めませんでした。"));
+      const parsed = source ? parseConfig(text, t) : current;
       if (parsed.issues.length) return failure(parsed.issues.map(issue => ({ ...issue,
         line: 1 + (text.slice(0, issue.offset).match(/\r\n|\r|\n/g) || []).length
       })), sourceName);
       // Parse both inputs before publishing either: an invalid sidecar must not
       // replace the current document or mix its layout with a new document.
-      const loadedView = view ? parseState(viewText) : normalizeState({ version: 1 });
+      const loadedView = view ? parseState(viewText, t) : normalizeState({ version: 1 });
       if (current && ((source && !confirmReplace('source')) || (!source && viewDirty && !confirmReplace('view')))) return { cancelled: true };
       if (disposed || request !== serial) return { stale: true };
       if (source) {
@@ -159,16 +160,16 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
       return { ok: true, fileName: sourceName, viewName: view?.name || '' };
     } catch (error) {
       if (disposed || request !== serial) return { stale: true };
-      return failure([{ line: 1, message: error.message || 'ファイルを読み込めませんでした。' }], source?.name || current?.fileName || '');
+      return failure([{ line: 1, message: error.message || t("ファイルを読み込めませんでした。") }], source?.name || current?.fileName || '');
     }
   }
   async function editConfig(operation, baseVersion) {
     try {
-      if (disposed || !current) throw new Error('先に設定ファイルを読み込んでください。');
-      if (!Number.isSafeInteger(baseVersion) || baseVersion !== version) throw new Error('画面の設定が変更されています。入力を確認してから再読込してください。');
-      if (!operation || JSON.stringify(operation).length > 100000) throw new Error('編集内容が不正です。');
+      if (disposed || !current) throw new Error(t("先に設定ファイルを読み込んでください。"));
+      if (!Number.isSafeInteger(baseVersion) || baseVersion !== version) throw new Error(t("画面の設定が変更されています。入力を確認してから再読込してください。"));
+      if (!operation || JSON.stringify(operation).length > 100000) throw new Error(t("編集内容が不正です。"));
       const before = snapshot(), previousGraph = current.graph;
-      const next = editText(documentText, operation), parsed = parseConfig(next.text);
+      const next = editText(documentText, operation, t), parsed = parseConfig(next.text, t);
       // Commit only a validated result. Successful edits supersede pending reads.
       documentText = next.text; serial++;
       current = { ...parsed, fileName: current.fileName, documentVersion: ++version, dirty: documentText !== originalText };
@@ -197,7 +198,7 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
   }
   async function downloadConfig() {
     try {
-      if (disposed || !current) throw new Error('先に設定ファイルを読み込んでください。');
+      if (disposed || !current) throw new Error(t("先に設定ファイルを読み込んでください。"));
       const fileName = current.fileName.split(/[\\/]/).pop().replace(/[\u0000-\u001f\u007f]/g, '') || 'characters.relations.jsonc';
       await downloadText(documentText, fileName);
       return { ok: true, fileName };
@@ -205,10 +206,10 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
   }
   async function exportSvg(svg) {
     try {
-      if (disposed || !current) throw new Error('先に設定ファイルを読み込んでください。');
-      if (!canTravel()) throw new Error('未反映の入力があります。反映するか、編集画面で破棄を選んでからSVGを出力してください。');
+      if (disposed || !current) throw new Error(t("先に設定ファイルを読み込んでください。"));
+      if (!canTravel()) throw new Error(t("未反映の入力があります。反映するか、編集画面で破棄を選んでからSVGを出力してください。"));
       if (typeof svg !== 'string' || svg.length >= 8 * 1024 * 1024
-        || !svg.startsWith('<svg') || !svg.includes('http://www.w3.org/2000/svg')) throw new Error('SVGを生成できませんでした。');
+        || !svg.startsWith('<svg') || !svg.includes('http://www.w3.org/2000/svg')) throw new Error(t("SVGを生成できませんでした。"));
       const base = current.fileName.split(/[\\/]/).pop().replace(/[\u0000-\u001f\u007f]/g, '').replace(/\.jsonc?$/i, '');
       const fileName = (base || 'characters.relations') + '.svg';
       // Image output never captures a view, writes an original, records history,
@@ -218,13 +219,13 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
     } catch (error) { return { ok: false, message: String(error.message || error) }; }
   }
   async function saveConfig() {
-    if (disposed || !current || !target) return { ok: false, message: '元ファイルへ保存できません。「設定をダウンロード」を使ってください。' };
-    if (busy()) return { ok: false, message: '保存中です。完了を待ってください。' };
-    if (target.blocked) return { ok: false, status: 'blocked', message: '直接保存を停止しています。編集結果をダウンロードして退避し、元ファイルを確認して開き直してください。' };
+    if (disposed || !current || !target) return { ok: false, message: t("元ファイルへ保存できません。「設定をダウンロード」を使ってください。") };
+    if (busy()) return { ok: false, message: t("保存中です。完了を待ってください。") };
+    if (target.blocked) return { ok: false, status: 'blocked', message: t("直接保存を停止しています。編集結果をダウンロードして退避し、元ファイルを確認して開き直してください。") };
     const savingTarget = target, text = documentText, fileName = current.fileName;
     saving = true; serial++; notifySave(); // Invalidate reads begun before Save.
     try {
-      const result = await writeOriginal(savingTarget.handle, savingTarget.baseline, text, () => !disposed && target === savingTarget);
+      const result = await writeOriginal(savingTarget.handle, savingTarget.baseline, text, () => !disposed && target === savingTarget, LIMITS.text, t);
       if (disposed) return { ok: false, status: 'disposed' };
       if (!result.ok) { savingTarget.blocked = !!result.blocked; return result; }
       // Edits made while saving stay dirty. A successful save becomes the next
@@ -238,9 +239,9 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
   }
   function updateView(value, { initialize = false, record = true } = {}) {
     try {
-      if (disposed || !current) throw new Error('先に設定ファイルを読み込んでください。');
+      if (disposed || !current) throw new Error(t("先に設定ファイルを読み込んでください。"));
       const before = snapshot(), initial = initialize && initializingView;
-      const next = normalizeState(value), text = encodeState(next);
+      const next = normalizeState(value, false, t), text = encodeState(next);
       if (initial) originalView = text;
       else if (text !== encodeState(viewState)) serial++; // supersede slow reads, not saves
       initializingView = false; viewState = next; viewDirty = !sameView(text, originalView);
@@ -250,7 +251,7 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
   }
   async function downloadView() {
     try {
-      if (disposed || !current) throw new Error('先に設定ファイルを読み込んでください。');
+      if (disposed || !current) throw new Error(t("先に設定ファイルを読み込んでください。"));
       const fileName = viewName().split(/[\\/]/).pop().replace(/[\u0000-\u001f\u007f]/g, '') || 'characters.relations.jsonc.view.json';
       await downloadText(encodeState(viewState), fileName);
       return { ok: true, fileName };
@@ -258,7 +259,7 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
   }
   async function writeView(savingTarget, text) {
     const result = await writeOriginal(savingTarget.handle, savingTarget.baseline, text,
-      () => !disposed && viewTarget === savingTarget, VIEW_LIMITS.text);
+      () => !disposed && viewTarget === savingTarget, VIEW_LIMITS.text, t);
     if (disposed) return { ok: false, status: 'disposed' };
     if (!result.ok) { savingTarget.blocked = !!result.blocked; return result; }
     savingTarget.baseline = result.bytes; originalView = text; viewHasFile = true;
@@ -266,17 +267,17 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
     return { ok: true, fileName: viewName(), dirty: viewDirty };
   }
   async function saveView() {
-    if (disposed || !current || !viewTarget) return { ok: false, message: '表示データの保存先を選択してください。ダウンロードでも退避できます。' };
-    if (busy()) return { ok: false, message: '保存中です。完了を待ってください。' };
-    if (viewTarget.blocked) return { ok: false, status: 'blocked', message: '表示データの直接保存を停止しています。ダウンロードで退避して、保存先を確認して開き直してください。' };
+    if (disposed || !current || !viewTarget) return { ok: false, message: t("表示データの保存先を選択してください。ダウンロードでも退避できます。") };
+    if (busy()) return { ok: false, message: t("保存中です。完了を待ってください。") };
+    if (viewTarget.blocked) return { ok: false, status: 'blocked', message: t("表示データの直接保存を停止しています。ダウンロードで退避して、保存先を確認して開き直してください。") };
     const savingTarget = viewTarget, text = encodeState(viewState);
     viewSaving = true; serial++; notifySave();
     try { return await writeView(savingTarget, text); }
     finally { viewSaving = false; if (!disposed) notifySave(); }
   }
   async function saveViewAs(pickHandle) {
-    if (disposed || !current) return { ok: false, message: '先に設定ファイルを読み込んでください。' };
-    if (busy()) return { ok: false, message: '保存中です。完了を待ってください。' };
+    if (disposed || !current) return { ok: false, message: t("先に設定ファイルを読み込んでください。") };
+    if (busy()) return { ok: false, message: t("保存中です。完了を待ってください。") };
     const text = encodeState(viewState), fileName = viewName();
     viewSaving = true; serial++; notifySave();
     try {
@@ -284,10 +285,10 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
       // for a neighbour of the config handle nor adopt nonempty targets here.
       const handle = await pickHandle(fileName);
       if (disposed) return { ok: false, status: 'disposed' };
-      const snapshot = await openOriginal(handle, VIEW_LIMITS.text);
+      const snapshot = await openOriginal(handle, VIEW_LIMITS.text, t);
       await checkViewTarget(handle, snapshot);
       if (disposed) return { ok: false, status: 'disposed' };
-      if (snapshot.bytes.length) return { ok: false, status: 'existing', message: '中身のある既存ファイルには書き込みません。「表示データを直接保存用に開く」で読み込んでから編集・保存してください。' };
+      if (snapshot.bytes.length) return { ok: false, status: 'existing', message: t("中身のある既存ファイルには書き込みません。「表示データを直接保存用に開く」で読み込んでから編集・保存してください。") };
       viewTarget = { handle, baseline: snapshot.bytes, blocked: false };
       return await writeView(viewTarget, text);
     } catch (error) { return { ok: false, status: error.name === 'AbortError' ? 'cancelled' : 'error', message: String(error.message || error) }; }

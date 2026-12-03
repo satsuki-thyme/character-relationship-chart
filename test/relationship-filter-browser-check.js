@@ -18,7 +18,7 @@ const { buildWeb } = require('../scripts/build-web');
     const errors = [], network = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => { if (/^https?:/.test(request.url())) network.push(request.url()); });
-    await page.goto(pathToFileURL(path.join(output, 'index.html')).href);
+    await page.goto(pathToFileURL(path.join(output, 'index.html')).href + '?lang=ja');
     const config = '{ // preserve this comment\n"nodes":[{"id":"a","label":"Alice"},{"id":"b","label":"花子"},{"id":"c","label":"Bob"}],"edges":[{"from":"a","to":"b","label":"First"},{"from":"b","to":"c","label":"Second"},{"from":"c","to":"c","label":"Third"}]}';
     await page.locator('#web-files').setInputFiles({ name: 'filter.jsonc', mimeType: 'application/json', buffer: Buffer.from(config) });
     await page.waitForFunction(() => document.querySelector('#web-file').textContent === 'filter.jsonc');

@@ -1,0 +1,6 @@
+{
+  "extension.description": "JSON / JSONCから人物相関図を表示し、人物・グループ・関係をGUIで編集するVS Code拡張です。",
+  "command.open": "相関図を表示",
+  "command.createSample": "サンプル設定を作成",
+  "command.migrateLegacy": "旧版データをファイルへ移行"
+}

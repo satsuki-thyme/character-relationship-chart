@@ -34,7 +34,7 @@ const { parseConfig } = require('../packages/core/config');
       t.storageCalls = [];
       Storage.prototype.setItem = function () { t.storageCalls.push('storage'); throw new Error('unexpected persistence'); };
     });
-    await page.goto(pathToFileURL(path.join(out, 'index.html')).href);
+    await page.goto(pathToFileURL(path.join(out, 'index.html')).href + '?lang=ja');
     await page.waitForFunction(() => document.querySelectorAll('.node').length === 6);
     const click = id => page.locator('#' + id).click();
     const coords = () => page.locator('.node').evaluateAll(nodes => nodes.map(n => n.getAttribute('transform')));

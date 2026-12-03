@@ -15,7 +15,7 @@ function dom() {
   w.SVGElement.prototype.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, width: 1000, height: 680 });
   w.SVGElement.prototype.hasPointerCapture = () => false;
   w.requestAnimationFrame = callback => w.setTimeout(callback, 0);
-  for (const file of ['packages/core/graph.js', 'packages/ui/editor.js', 'packages/ui/main.js']) w.eval(fs.readFileSync(path.join(base, file), 'utf8'));
+  for (const file of ['packages/core/graph.js', 'packages/core/localization.js', 'packages/ui/editor.js', 'packages/ui/main.js']) w.eval(fs.readFileSync(path.join(base, file), 'utf8'));
   w.SVGElement.prototype.setPointerCapture = function () {};
   w.SVGElement.prototype.releasePointerCapture = function () {};
   return result;

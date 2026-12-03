@@ -25,6 +25,7 @@ async function page(setup = () => {}) {
   const dom = await JSDOM.fromFile(path.join(output, 'index.html'), {
     resources: new LocalAssets(), runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: console,
     beforeParse(w) {
+      Object.defineProperty(w.navigator, 'language', { value: 'ja' });
       w.ResizeObserver = class { observe() {} };
       w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
       w.HTMLDialogElement.prototype.close = function () { this.open = false; };

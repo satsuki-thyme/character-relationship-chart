@@ -1,0 +1,6 @@
+{
+  "extension.description": "Display and edit character relationship charts from JSON or JSONC.",
+  "command.open": "Show Relationship Chart",
+  "command.createSample": "Create Sample Configuration",
+  "command.migrateLegacy": "Migrate Legacy Data to File"
+}

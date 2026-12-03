@@ -9,7 +9,7 @@
     "$schema": {
       "type": "string",
       "maxLength": 2000,
-      "description": "JSON Schema の場所。通常は省略できます。"
+      "description": "Optional path or URL to a JSON Schema. / JSON Schema の場所。通常は省略できます。"
     },
     "version": {
       "const": 1,
@@ -17,7 +17,7 @@
     },
     "title": {
       "type": "string",
-      "description": "図のタイトル。",
+      "description": "Chart title. / 図のタイトル。",
       "anyOf": [
         {
           "maxLength": 200
@@ -34,7 +34,7 @@
     },
     "description": {
       "type": "string",
-      "description": "タイトルの下に表示する説明。",
+      "description": "Description shown under the chart title. / タイトルの下に表示する説明。",
       "anyOf": [
         {
           "maxLength": 4000
@@ -55,7 +55,7 @@
         "circle"
       ],
       "default": "auto",
-      "description": "auto: 自動配置 / circle: 円形配置。"
+      "description": "auto: automatic layout / circle: circular layout. / auto: 自動配置 / circle: 円形配置。"
     },
     "variables": {
       "type": "object",
@@ -67,7 +67,7 @@
         "type": "string",
         "maxLength": 4000
       },
-      "description": "変数名と文字列の対応。対応項目から var(名前) で参照します。"
+      "description": "Named strings. Use var(name) in a supported field to reference one. / 変数名と文字列の対応。対応項目から var(名前) で参照します。"
     },
     "groups": {
       "type": "array",
@@ -85,11 +85,11 @@
             "minLength": 1,
             "maxLength": 100,
             "pattern": "\\S",
-            "description": "一意の識別名。日本語も使えます。"
+            "description": "Unique identifier. Unicode is allowed. / 一意の識別名。日本語も使えます。"
           },
           "label": {
             "type": "string",
-            "description": "グループ名。",
+            "description": "Group display name. / グループ名。",
             "minLength": 1,
             "pattern": "\\S",
             "anyOf": [
@@ -115,7 +115,7 @@
                 "$ref": "#/definitions/variableReference"
               }
             ],
-            "description": "色コード、または variables で定義した色への var(名前) 参照。"
+            "description": "Hex color or a var(name) reference to a color in variables. / 色コード、または variables で定義した色への var(名前) 参照。"
           }
         }
       }
@@ -123,7 +123,7 @@
     "nodes": {
       "type": "array",
       "maxItems": 200,
-      "description": "人物や項目。最大200個。",
+      "description": "Characters or items. Up to 200. / 人物や項目。最大200個。",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -137,11 +137,11 @@
             "minLength": 1,
             "maxLength": 100,
             "pattern": "\\S",
-            "description": "一意の識別名。日本語も使えます。"
+            "description": "Unique identifier. Unicode is allowed. / 一意の識別名。日本語も使えます。"
           },
           "label": {
             "type": "string",
-            "description": "図に表示する名前。",
+            "description": "Name shown on the chart. / 図に表示する名前。",
             "minLength": 1,
             "pattern": "\\S",
             "anyOf": [
@@ -161,11 +161,11 @@
           "group": {
             "type": "string",
             "maxLength": 100,
-            "description": "所属グループの id。"
+            "description": "ID of the group this character belongs to. / 所属グループの id。"
           },
           "description": {
             "type": "string",
-            "description": "詳細欄に表示する説明。",
+            "description": "Description shown in the details panel. / 詳細欄に表示する説明。",
             "anyOf": [
               {
                 "maxLength": 4000
@@ -189,19 +189,19 @@
                 "$ref": "#/definitions/variableReference"
               }
             ],
-            "description": "色コード、または variables で定義した色への var(名前) 参照。"
+            "description": "Hex color or a var(name) reference to a color in variables. / 色コード、または variables で定義した色への var(名前) 参照。"
           },
           "x": {
             "type": "number",
             "minimum": -20000,
             "maximum": 20000,
-            "description": "固定位置のX座標。yと一緒に指定します。"
+            "description": "Fixed X coordinate. Specify y as well. / 固定位置のX座標。yと一緒に指定します。"
           },
           "y": {
             "type": "number",
             "minimum": -20000,
             "maximum": 20000,
-            "description": "固定位置のY座標。xと一緒に指定します。"
+            "description": "Fixed Y coordinate. Specify x as well. / 固定位置のY座標。xと一緒に指定します。"
           },
           "groups": {
             "type": "array",
@@ -213,7 +213,7 @@
               "maxLength": 100,
               "pattern": "\\S"
             },
-            "description": "所属するグループIDの配列。先頭のグループ色を人物枠に使います。groupとの併記はできません。"
+            "description": "Array of group IDs. The first group provides the border color. Use either group or groups. / 所属するグループIDの配列。先頭のグループ色を人物枠に使います。groupとの併記はできません。"
           }
         },
         "dependencies": {
@@ -235,7 +235,7 @@
     "edges": {
       "type": "array",
       "maxItems": 1000,
-      "description": "人物・項目の関係。最大1000本。",
+      "description": "Relationships between characters or items. Up to 1,000. / 人物・項目の関係。最大1000本。",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -249,18 +249,18 @@
             "minLength": 1,
             "maxLength": 100,
             "pattern": "\\S",
-            "description": "一意の識別名。日本語も使えます。"
+            "description": "Unique identifier. Unicode is allowed. / 一意の識別名。日本語も使えます。"
           },
           "to": {
             "type": "string",
             "minLength": 1,
             "maxLength": 100,
             "pattern": "\\S",
-            "description": "一意の識別名。日本語も使えます。"
+            "description": "Unique identifier. Unicode is allowed. / 一意の識別名。日本語も使えます。"
           },
           "label": {
             "type": "string",
-            "description": "線に表示する関係名。",
+            "description": "Relationship name shown on the line. / 線に表示する関係名。",
             "anyOf": [
               {
                 "maxLength": 200
@@ -277,7 +277,7 @@
           },
           "description": {
             "type": "string",
-            "description": "関係の詳しい説明。",
+            "description": "Detailed description of the relationship. / 関係の詳しい説明。",
             "anyOf": [
               {
                 "maxLength": 4000
@@ -301,7 +301,7 @@
                 "$ref": "#/definitions/variableReference"
               }
             ],
-            "description": "色コード、または variables で定義した色への var(名前) 参照。"
+            "description": "Hex color or a var(name) reference to a color in variables. / 色コード、または variables で定義した色への var(名前) 参照。"
           },
           "arrow": {
             "enum": [
@@ -310,7 +310,7 @@
               "none"
             ],
             "default": "forward",
-            "description": "forward: from→to / both: 双方向 / none: 矢印なし。"
+            "description": "forward: from → to / both: both directions / none: no arrows. / forward: from→to / both: 双方向 / none: 矢印なし。"
           },
           "style": {
             "enum": [
@@ -319,14 +319,14 @@
               "dotted"
             ],
             "default": "solid",
-            "description": "solid: 実線 / dashed: 破線 / dotted: 点線。"
+            "description": "solid: solid line / dashed: dashed line / dotted: dotted line. / solid: 実線 / dashed: 破線 / dotted: 点線。"
           },
           "setId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 100,
             "pattern": "\\S",
-            "description": "同じ2人を結ぶ線のセットID。同じIDの線を並行に表示します。矢印の向きは問いません。"
+            "description": "Shared ID for parallel lines between the same two characters, in either direction. / 同じ2人を結ぶ線のセットID。同じIDの線を並行に表示します。矢印の向きは問いません。"
           },
           "shape": {
             "enum": [
@@ -335,14 +335,14 @@
               "curved"
             ],
             "default": "auto",
-            "description": "auto: 自動 / straight: 直線 / curved: 曲線。同じsetId内で明示する形は統一してください。"
+            "description": "auto: automatic / straight: straight line / curved: curved line. Explicit shapes in a set must agree. / auto: 自動 / straight: 直線 / curved: 曲線。同じsetId内で明示する形は統一してください。"
           }
         }
       }
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Character Relationship Chartの設定",
+  "title": "Character Relationship Chart Configuration / Character Relationship Chartの設定",
   "definitions": {
     "colorLiteral": {
       "type": "string",

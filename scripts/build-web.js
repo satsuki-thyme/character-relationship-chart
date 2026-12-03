@@ -19,7 +19,8 @@ async function buildWeb(out = path.join(root, 'dist', 'web')) {
     ['packages/ui/style.css', 'shared.css'], ['apps/web/style.css', 'web.css'],
     ['apps/web/README.md', 'README.md'], ['apps/web/README-ja.md', 'README-ja.md'],
     ['LICENSE', 'LICENSE.txt'], ['THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md'], ['node_modules/jsonc-parser/LICENSE.md', 'jsonc-parser-LICENSE.txt'],
-    ['examples/characters.relations.jsonc', 'characters.relations.jsonc']
+    ['examples/characters.relations.jsonc', 'characters.relations.jsonc'],
+    ['examples/characters.en.relations.jsonc', 'characters.en.relations.jsonc']
   ]) await fs.copyFile(path.join(root, from), path.join(out, to));
   return out;
 }

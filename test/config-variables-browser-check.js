@@ -41,7 +41,7 @@ async function run(browser, output) {
     return { name: saved.suggestedFilename(), text: await fs.readFile(await saved.path(), 'utf8') };
   }
 
-  await page.goto(pathToFileURL(path.join(output, 'index.html')).href);
+  await page.goto(pathToFileURL(path.join(output, 'index.html')).href + '?lang=ja');
   await select(config, '{"version":1}');
   await ready();
   const line = page.locator('.edge-line');

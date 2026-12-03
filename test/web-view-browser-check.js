@@ -37,7 +37,7 @@ const { parseConfig } = require('../packages/core/config'), { parseState } = req
       window.showOpenFilePicker = async () => [handles[openKey]];
       window.showSaveFilePicker = async options => { window.lastSuggested = options.suggestedName; return handles[saveKey]; };
     });
-    await page.goto(pathToFileURL(path.join(out, 'index.html')).href);
+    await page.goto(pathToFileURL(path.join(out, 'index.html')).href + '?lang=ja');
     await page.waitForFunction(() => document.querySelectorAll('.node').length === 6);
     const untilFile = name => page.waitForFunction(value => document.getElementById('web-file').textContent === value, name);
     const discard = () => page.once('dialog', d => d.accept());
@@ -125,7 +125,7 @@ const { parseConfig } = require('../packages/core/config'), { parseState } = req
     report.checks.push('390px controls/canvas, zero page errors and zero normal-operation HTTP(S) requests offline');
     const fallback = await context.newPage();
     await fallback.addInitScript(() => { window.showOpenFilePicker = window.showSaveFilePicker = undefined; });
-    await fallback.goto(pathToFileURL(path.join(out, 'index.html')).href); await fallback.waitForFunction(() => document.querySelectorAll('.node').length === 6);
+    await fallback.goto(pathToFileURL(path.join(out, 'index.html')).href + '?lang=ja'); await fallback.waitForFunction(() => document.querySelectorAll('.node').length === 6);
     for (const id of ['web-direct-open', 'web-view-save', 'web-view-save-as', 'web-direct-view-open']) assert.equal(await fallback.locator('#' + id).isVisible(), false);
     const pending = fallback.waitForEvent('download'); await fallback.locator('#web-view-download').click(); const exported = await pending;
     assert.equal(exported.suggestedFilename(), 'characters.relations.jsonc.view.json'); parseState(await fs.readFile(await exported.path(), 'utf8'));
