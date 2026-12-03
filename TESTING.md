@@ -1,5 +1,14 @@
 # 検証結果と実機確認手順
 
+## 保留課題の第1工程・関係リストの検索（2026-12-03 JST）
+
+- Windows 11 26H2（26300.10075）、Node.js 24.14.0／npm 11.9.0。隔離コピーに既存lockfileで依存を用意。構文18ファイル、Node 136件、Web DOM 21件（検索2件追加）、共有UI・既存回帰DOM 27件が合格。
+- 展開したZIPをWindows Chrome 158.0.8127.37とEdge 158.0.4370.45の320×670 pxでオフライン実行。始点・終点、大小文字、変換中と確定時（CDP）、該当なし、検索解除、Tab・Enter、未反映フォーム保護、Web Undo/Redo、設定・表示のダウンロード同一性、SVG出力を確認。両環境ともHTTP(S)要求・ページエラー0件。
+- Chromeで既存ブラウザ回帰7スクリプトが合格。設定・表示の直接保存用試験は模擬ハンドル。新しいZIPのネイティブ直接保存や物理キーボードからのWindows日本語IME、macOS・Linux・Safari等は今回未実施。
+- VS Code 1.149.0（Electron 43.8.13）の隔離環境へ配布VSIXをインストールしてリロード。導入先50ファイル、両端の名前検索、設定・表示データのバイト同一性、未反映入力の保持、元の配列位置での編集・追加・削除、JSONCの部分更新とテキスト側Undo/Redo、別設定への切替を確認。
+
+原ログ・配布物照合・バックアップ照合は `verification/relation-filter/`。実機操作の範囲と配布SHA-256は [変更明細](change-details/character-relationship-chart-relation-filter-2026-12-03-ja.md) を参照。
+
 ## 第10段階・Web配布の正式確認（2026-12-03 JST）
 
 Windows 11 26H2（26300.10075）を今回の検証済み配布環境とする。ZIPを全展開し、同梱 `index.html` をファイルURLで開いた。Playwright 1.56.1を使用し、Chrome・Edgeはインストール済みブラウザ、Firefox・WebKitはPlaywright同梱ビルド。

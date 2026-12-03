@@ -24,6 +24,10 @@ Invalid data, read errors and invalid edits keep the last valid chart and preser
 
 There is no continuous file watching, localStorage or IndexedDB persistence. Content stays in page memory until explicitly saved or downloaded and is not uploaded. The application includes no external resources, telemetry or network requests. Its Content Security Policy also blocks network connections. Refreshing starts with the sample again.
 
+## Filter relationships by character name
+
+In **編集 → 関係**, type in **キャラクター名で検索** to filter the list by either endpoint’s display name. It matches part of a name and ignores letter case. Japanese IME input updates the list when composition is committed. Clear the field to show every relationship. Filtering leaves the current form open, even when its relationship is hidden from the list. The query stays with the open configuration in memory and clears when a configuration is opened.
+
 ## SVG image output (Stage 8)
 
 Choose **SVGをダウンロード** in the **画像** group to download the complete applied chart as a UTF-8 SVG image. `人物.jsonc` or `人物.json` suggests `人物.svg`; the browser may adjust the filename. Output includes every person and relation regardless of zoom, pan or search. Search fading, selection rings and selected-edge emphasis are omitted. Current positions, line styles, arrows, text and computed theme colors are included. The export bounds also include long titles. Fonts are not embedded, so another device may display different glyphs.

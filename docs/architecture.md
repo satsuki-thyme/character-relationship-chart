@@ -270,6 +270,10 @@ graphまたは採用layoutが変わった場合は、人物IDの追従・不要I
 
 ブラウザの保存APIには原子的な比較付き確定がない。履歴を導入しても最終比較とcloseの間の外部変更を完全排除できるようにはならない。
 
+## 関係リストの検索
+
+`packages/ui/editor.js` は、関係タブの検索語を一時的なUI状態として保持する。検索入力では一覧だけを再描画し、表示名を検索する際も各行は元の `edges[]` の配列位置を使う。設定通知には既存のフォーム保護を適用し、Webの設定読込通知（`reset`）で検索語を消去する。VS Codeでは設定ごとのWebviewが検索語を管理する。
+
 ## 第8段階のSVG出力契約（2026-10-10 JST）
 
 - 共有 `media/main.js` が図全体を生成し、既存の `host.exportSvg(svg)` へ渡す。Webは `capabilities.exportSvg: true`、戻り値 `{ok, fileName?, message?}`。VS Codeの既存メッセージとvoid戻り値は維持し、保存成功を推測しない。

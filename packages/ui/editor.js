@@ -3,6 +3,8 @@
   'use strict';
   window.RelationsEditor = host => {
     const $ = id => document.getElementById(id), dialog = $('config-editor'), form = $('edit-form');
+    const edgeSearch = $('edit-edge-search');
+    let edgeQuery = '';
     const names = { general: '全体', nodes: 'キャラクター', groups: 'グループ', edges: '関係' };
     const persists = host.capabilities?.persistEdits !== false;
     if (!persists) {
@@ -63,18 +65,29 @@
     }
     function renderList() {
       const box = $('edit-list'); box.replaceChildren(); $('edit-add').hidden = kind === 'general';
-      $('edit-add').textContent = `${names[kind]}を追加`;
+      $('edit-add').textContent = names[kind] + 'を追加';
+      const isEdges = kind === 'edges', query = isEdges ? edgeQuery : '';
+      $('edit-edge-filter').hidden = !isEdges;
+      $('edit-filter-selection').hidden = true;
       if (kind === 'general') { box.append(el('p', '図のタイトルや説明、初期配置を編集できます。', { class: 'edit-note' })); return; }
       const list = base.config[kind] || [];
+      const labels = isEdges ? new Map(base.config.nodes.map(node => [node.id, node.label])) : null;
+      let selectionVisible = false;
       list.forEach((value, i) => {
-        const button = el('button', value.label || (kind === 'edges' ? '関係' : value.id), { type: 'button', class: 'edit-item', 'aria-current': String(index === i) });
-        if (kind === 'edges') {
-          const label = id => base.config.nodes.find(n => n.id === id)?.label || id;
-          button.append(el('small', `${label(value.from)} → ${label(value.to)}`));
-        } else button.append(el('small', value.id));
+        const from = labels?.get(value.from), to = labels?.get(value.to);
+        if (query && !from?.toLowerCase().includes(query) && !to?.toLowerCase().includes(query)) return;
+        if (i === index) selectionVisible = true;
+        const button = el('button', value.label || (isEdges ? '関係' : value.id), { type: 'button', class: 'edit-item', 'aria-current': String(index === i) });
+        button.append(el('small', isEdges ? (from || value.from) + ' → ' + (to || value.to) : value.id));
         button.addEventListener('click', () => navigate(() => load(kind, i))); box.append(button);
       });
-      if (!list.length) box.append(el('p', 'まだ登録されていません。追加ボタンから作成できます。', { class: 'edit-note' }));
+      if (isEdges) {
+        const status = $('edit-edge-search-status');
+        const text = query && !box.childElementCount ? '該当する関係がありません。' : '';
+        if (status.textContent !== text) status.textContent = text;
+        $('edit-filter-selection').hidden = !query || index === null || selectionVisible;
+      }
+      if (!list.length && !query) box.append(el('p', 'まだ登録されていません。追加ボタンから作成できます。', { class: 'edit-note' }));
     }
     function render() {
       const data = base.config, value = kind === 'general' ? data : index === null ? defaults() : data[kind][index];
@@ -174,6 +187,17 @@
         pending = false; notice(String(error.message || error), true); controls();
       }
     }
+    function updateEdgeSearch() {
+      const query = edgeSearch.value.trim().toLowerCase();
+      if (query === edgeQuery) return;
+      edgeQuery = query;
+      renderList();
+      $('edit-list').scrollTop = 0;
+    }
+    edgeSearch.addEventListener('input', event => {
+      if (!event.isComposing) updateEdgeSearch();
+    });
+    edgeSearch.addEventListener('compositionend', updateEdgeSearch);
     form.addEventListener('submit', event => { event.preventDefault(); submit(kind === 'general' || index !== null ? 'save' : 'add'); });
     form.addEventListener('input', () => { dirty = true; controls(); });
     form.addEventListener('change', () => { dirty = true; controls(); });
@@ -195,6 +219,10 @@
     dialog.addEventListener('cancel', event => { event.preventDefault(); navigate(() => dialog.close()); });
     $('edit-config').addEventListener('click', () => open());
     host.onConfig(message => {
+      if (message.reset) {
+        edgeQuery = '';
+        edgeSearch.value = '';
+      }
       latest = { config: message.config, documentVersion: message.documentVersion };
       $('edit-config').disabled = !latest.config;
       if (dialog.open && !pending) {

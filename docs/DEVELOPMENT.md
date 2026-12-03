@@ -216,6 +216,10 @@ jsdom / Playwright / Chromiumは従来どおり検証専用の環境から供給
 
 第8段階のコマンドに加え、構成移動で入口が変わったWeb・共有UI・VS Code連携について、`test/*-browser-check.js` を対象に既存ブラウザ試験を実行する。`test/web-*-native-check.js` と `test/web-native-file-check.js` のネイティブAPI結果は権限許可と拒否を区別する。展開したWeb ZIPはオフラインで、VSIXは隔離したExtension Hostで確認する。配布物の実機手順は [第9段階の確認手順](STAGE9_ACCEPTANCE.md)。
 
+## 関係リスト検索の回帰検証
+
+`npm run test:web` には、検索だけでは設定・表示・履歴を変更しないこと、絞り込み中の編集・追加・削除、名前変更、Undo/Redo、切替と未反映入力の保護の検証が含まれる。`node test/relationship-filter-browser-check.js` は320px幅でのキーボード操作、ChromiumのIME合成と確定、実際のダウンロードを検証する。Playwrightは検証用に外部に用意し、`CRC_WEB_DIR` に展開済みWeb ZIPのパスを指定できる。`CRC_BROWSER_EXECUTABLE` と `CRC_BROWSER_ARGS` は既存のブラウザ試験と同じ。検証結果は [TESTING.md](../TESTING.md)。
+
 ## 第10段階の配布検証
 
 `npm ci` と `npm run build:web` を新しい2か所の作業コピーで実行し、生成ファイルごとのSHA-256とZIP全体のSHA-256を比較する。`scripts/package-web.js` が指定ファイルだけを固定順序・固定タイムスタンプで格納する。作業用の依存やブラウザは製品の依存から分ける。既存VSIXの実行コード・依存が同一の場合は第9段階の実Extension Host結果を引き継ぐ。手順は [配布ガイド](RELEASE.md#第10段階のweb配布手順)。

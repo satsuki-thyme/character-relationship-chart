@@ -440,3 +440,94 @@ test('view capture records focus state and fixed-coordinate signatures without c
     assert.equal(f.w.document.body.classList.contains('focus-mode'), true); f.$('exit-focus').click();
   } finally { f.close(); }
 });
+
+const filterSource = '{ // retained\n' + JSON.stringify({
+  nodes: [{ id: 'id-a', label: 'Alice' }, { id: 'id-b', label: '花子' }, { id: 'id-c', label: 'Bob' }],
+  edges: [{ from: 'id-a', to: 'id-b', label: 'First' }, { from: 'id-b', to: 'id-c', label: 'Second' },
+    { from: 'id-c', to: 'id-c', label: 'Third' }]
+}).slice(1);
+const filterRows = f => [...f.$('edit-list').querySelectorAll('.edit-item')].map(row => row.firstChild.textContent);
+
+test('relationship search matches either display name, waits for IME commit and leaves config, view and history alone', async () => {
+  const f = await page();
+  try {
+    await f.source(filterSource);
+    const before = await downloadValue(f, 'web-view-download');
+    f.$('edit-config').click(); tab(f, 'edges');
+    assert.deepEqual(filterRows(f), ['First', 'Second', 'Third']);
+    const input = f.$('edit-edge-search');
+    input.focus();
+    f.fill(input.id, ' LiC ');
+    assert.deepEqual(filterRows(f), ['First']);
+    input.value = '花';
+    input.dispatchEvent(new f.w.InputEvent('input', { bubbles: true, isComposing: true }));
+    assert.deepEqual(filterRows(f), ['First']);
+    input.dispatchEvent(new f.w.CompositionEvent('compositionend', { bubbles: true, data: '花' }));
+    assert.deepEqual(filterRows(f), ['First', 'Second']);
+    f.fill(input.id, 'bOB');
+    assert.deepEqual(filterRows(f), ['Second', 'Third']);
+    for (const query of ['id-b', 'Second']) {
+      f.fill(input.id, query);
+      assert.deepEqual(filterRows(f), []);
+      assert.match(f.$('edit-edge-search-status').textContent, /該当する関係がありません/);
+    }
+    f.fill(input.id, '');
+    assert.deepEqual(filterRows(f), ['First', 'Second', 'Third']);
+    assert.equal(f.$('edit-edge-search-status').textContent, '');
+    assert.equal(f.w.document.activeElement, input);
+    f.$('edit-close').click();
+    assert.equal(f.$('config-editor').open, false);
+    assert.equal(f.$('web-undo').disabled, true);
+    assert.equal(f.$('web-redo').disabled, true);
+    assert.equal((await download(f)).text, filterSource);
+    assert.deepEqual(await downloadValue(f, 'web-view-download'), before);
+  } finally { f.close(); }
+});
+
+test('filtered relation editing uses original indexes and keeps drafts across rejected navigation', async () => {
+  const f = await page();
+  try {
+    await f.source(filterSource);
+    const openEdges = () => { f.$('edit-config').click(); tab(f, 'edges'); };
+    const search = value => f.fill('edit-edge-search', value);
+    openEdges(); search('BOB');
+    f.$('edit-list').querySelector('.edit-item').click();
+    assert.equal(f.$('field-label').value, 'Second');
+    f.fill('field-label', 'Edited');
+    search('lice');
+    assert.equal(f.$('field-label').value, 'Edited');
+    assert.equal(f.$('edit-filter-selection').hidden, false);
+    f.$('edit-list').querySelector('.edit-item').click();
+    assert.equal(f.$('edit-confirm').hidden, false);
+    f.$('edit-confirm').lastElementChild.click();
+    f.choose('web-files', [f.file('other.jsonc', filterSource)]);
+    await until(() => f.confirms.length === 1);
+    assert.equal(f.$('edit-edge-search').value, 'lice');
+    assert.equal(f.$('field-label').value, 'Edited');
+    await submit(f);
+    search('bob');
+    assert.deepEqual(filterRows(f), ['Edited', 'Third']);
+    f.$('edit-add').click(); f.fill('field-to', 'id-c'); f.fill('field-label', 'Added');
+    await submit(f);
+    assert.deepEqual(filterRows(f), ['Edited', 'Third', 'Added']);
+    await remove(f);
+    assert.deepEqual(filterRows(f), ['Edited', 'Third']);
+    f.$('edit-close').click(); f.$('web-undo').click();
+    openEdges(); assert.deepEqual(filterRows(f), ['Edited', 'Third', 'Added']);
+    f.$('edit-close').click(); f.$('web-redo').click();
+    openEdges(); assert.deepEqual(filterRows(f), ['Edited', 'Third']);
+    tab(f, 'nodes'); f.w.document.querySelectorAll('#edit-list .edit-item')[2].click();
+    f.fill('field-label', 'Robert'); await submit(f);
+    tab(f, 'edges'); assert.deepEqual(filterRows(f), []);
+    search('robe'); assert.deepEqual(filterRows(f), ['Edited', 'Third']);
+    f.$('edit-close').click();
+    const config = await download(f);
+    assert.match(config.text, /\/\/ retained/);
+    assert.deepEqual(parseConfig(config.text).config.edges.map(edge => edge.label), ['First', 'Edited', 'Third']);
+    f.w.confirm = () => true;
+    await f.source(filterSource, 'other.jsonc');
+    openEdges();
+    assert.equal(f.$('edit-edge-search').value, '');
+    assert.deepEqual(filterRows(f), ['First', 'Second', 'Third']);
+  } finally { f.close(); }
+});

@@ -30,19 +30,18 @@ Character Relationship Chart
 
 ## assignment
 
+- [x] 保留課題の第1工程 — 関係リストをキャラクター名で絞り込む（2026-12-03 JST完了）。WindowsのChrome・Edge、指定VSIXの実Extension Host、両配布物を確認。[変更明細](change-details/character-relationship-chart-relation-filter-2026-12-03-ja.md)・[工程表](docs/PROCESS_CHART.md#7-mgmtmd-の-assignment-の扱い)。
 - [ ] edge の枠線を握ってドラッグできるようにする
 - [ ] 設定ファイルで変数が使えるようにする
   - JSONの文字列として特殊な記法 `var(<string>)` とすることで変数の定義と利用ができる
   - 同じ変数に複数回の定義はできない
 - [ ] サンプル設定ファイルの作り替え
   - インラインから改行ありのものへ
-- [ ] 編集画面の変更
-  - 関係の関係リストをキャラクター名でフィルタできるようにする（インクリメンタルサーチ）
 - [ ] 英語化
   - ドキュメント類
   - 相関図、編集画面のGUI
   - コードのなかのコメントなど
   - キャプチャ画像
-- [ ] VS Codeマーケットプレイス
-  - 登録方法の調査
-  - 登録
+- [ ] VS CodeマーケットプレイスとWeb版公開
+  - Marketplaceの登録方法の調査・登録
+  - Web版の公開先・公開範囲確認と公開
