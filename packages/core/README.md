@@ -21,9 +21,9 @@ if (!result.issues.length) {
 | `parseState(text)` | Reads strict JSON display-state text, accepts a leading BOM, enforces the 200,000-character limit and validates its fields. Throws for invalid input. |
 | `encodeState(value, legacy = false)` | Validates and serializes display state with two-space indentation and a final newline. |
 | `LIMITS`, `VIEW_LIMITS` | Existing configuration limits and the display-text limit. |
-| `graph` | Geometry API: `WIDTH`, `HEIGHT`, `wrap`, `signature`, `layout`, `routes`, and `bounds`. |
+| `graph` | Layout, routing, bounds and manual bend calculations. `routes(nodes, edges, edgeBends?, targets?)` accepts a view's adjustments. `bendTargets` resolves keys and `reconcileBends` follows known person renames. |
 
-The data format remains version 1 with the existing `nodes`, `groups`, and `edges` keys. See [DATA_FORMAT.md](../../docs/DATA_FORMAT.md) for field and operation constraints. Hosts remain responsible for file selection, reading/writing bytes, document revisions, conflict detection, Undo and presentation of errors.
+The source format uses version 1 and the `nodes`, `groups`, and `edges` keys. Display data uses version 1 for unadjusted lines and version 2 for manual bends. See [DATA_FORMAT.md](../../docs/DATA_FORMAT.md) for field and operation constraints. Hosts remain responsible for file selection, reading/writing bytes, document revisions, conflict detection, Undo and presentation of errors.
 
 The package entry is CommonJS. The Web build bundles the parsing, editing and view-state modules with the published ESM entry of `jsonc-parser`; see [the Web editor](../../apps/web/README.md). `graph.js` also supports direct script loading as `globalThis.RelationsGraph`, which the current shared UI uses.
 

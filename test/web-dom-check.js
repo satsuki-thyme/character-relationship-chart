@@ -64,6 +64,49 @@ function gesture(f, moved) {
   if (moved) pointer(f, f.$('canvas'), 'pointermove', 250, 230);
   pointer(f, f.$('canvas'), 'pointerup', moved ? 250 : 200, moved ? 230 : 200);
 }
+test('bend preview rolls back on Esc or capture loss and a committed bend is one Web history entry', async () => {
+  const f = await page();
+  try {
+    const source = '{"nodes":[{"id":"a","label":"A","x":0,"y":0},{"id":"b","label":"B","x":600,"y":0}],"edges":[{"from":"a","to":"b","style":"dashed","arrow":"both"}]}';
+    await f.source(source);
+    const line = () => f.w.document.querySelector('.edge-line').getAttribute('d');
+    const hit = () => f.w.document.querySelector('.edge-hit');
+    const canvas = f.$('canvas'), before = line();
+    const display = async () => JSON.parse((await downloadValue(f)).text);
+    assert.equal((await display()).version, 1);
+    for (const cancel of ['Escape', 'lostpointercapture', 'pointercancel']) {
+      pointer(f, hit(), 'pointerdown', 350, 300);
+      pointer(f, canvas, 'pointermove', 350, 380);
+      assert.notEqual(line(), before);
+      if (cancel === 'Escape') canvas.dispatchEvent(new f.w.KeyboardEvent('keydown', { key: cancel, bubbles: true }));
+      else pointer(f, canvas, cancel, 350, 380);
+      pointer(f, canvas, 'pointerup', 350, 380);
+      assert.equal(line(), before);
+      assert.equal(f.$('web-undo').disabled, true);
+    }
+    pointer(f, hit(), 'pointerdown', 350, 300);
+    pointer(f, canvas, 'pointermove', 350, 380);
+    pointer(f, canvas, 'pointerup', 350, 380);
+    const after = line();
+    assert.notEqual(after, before);
+    const saved = await display();
+    assert.equal(saved.version, 2);
+    assert.equal(Object.keys(saved.edgeBends).length, 1);
+    f.$('web-undo').click(); assert.equal(line(), before);
+    await until(() => f.$('web-undo').disabled && !f.$('web-redo').disabled);
+    f.$('web-redo').click(); assert.equal(line(), after);
+    assert.deepEqual(await display(), saved);
+    pointer(f, hit(), 'pointerdown', 350, 300);
+    pointer(f, canvas, 'pointerup', 351, 300);
+    assert.equal(f.w.document.querySelector('.edge').getAttribute('aria-pressed'), 'true');
+    f.$('reset-edge-bend').click();
+    assert.equal(line(), before);
+    assert.equal((await display()).version, 1);
+    f.$('web-undo').click();
+    assert.equal(line(), after);
+  } finally { f.close(); }
+});
+
 test('built Web page starts offline with shared editing UI and no direct or view storage', async () => {
   const f = await page();
   try {

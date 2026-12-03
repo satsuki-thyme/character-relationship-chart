@@ -67,6 +67,8 @@ footer { display: flex; align-items: center; flex-wrap: wrap; padding: 10px 26px
 .node:focus { outline: none; }
 .node.faded, .edge.faded, .edge-label-group.faded { opacity: .15; }
 .edge, .edge-label-group { cursor: pointer; }
+.edge.bendable { cursor: grab; }
+#canvas.dragging .edge.bendable { cursor: grabbing; }
 .edge-line { fill: none; stroke-width: 1.5; }
 .edge-label { fill: var(--fg); font-size: 11px; user-select: none; pointer-events: none; }
 .edge-label-bg { fill: var(--bg); stroke: var(--border); stroke-width: .7; rx: 4; }

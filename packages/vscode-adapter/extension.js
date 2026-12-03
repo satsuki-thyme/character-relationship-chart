@@ -1,6 +1,7 @@
 'use strict';
 const vscode = require('vscode');
 const { parseConfig, editConfig, normalizeState } = require('../core');
+const { bendTargets, reconcileBends, withBends } = require('../core/graph');
 const { getHtml } = require('./webview');
 const { createStorage, stateUri } = require('./storage');
 const VIEW = 'characterRelationshipChart.preview.v2';
@@ -109,10 +110,22 @@ function activate(context) {
             if (!(await vscode.workspace.applyEdit(edit))) throw new Error('設定に編集を反映できませんでした。読み取り専用でないか確認してください。');
           }
           if (!(await document.save())) throw new Error('ファイルへの保存に失敗しました。変更はテキストエディターに未保存のまま残っています。設定ファイルを開いて保存してください。');
-          if (next.rename?.kind === 'nodes' && Object.hasOwn(viewState.positions || {}, next.rename.from)) {
-            const positions = Object.assign(Object.create(null), viewState.positions); positions[next.rename.to] = positions[next.rename.from]; delete positions[next.rename.from];
-            viewState = normalizeState({ ...viewState, positions }); dirtyView = true; revision++;
-            post({ type: 'init', viewState, fileName: describe(store.uri) }); await track(flush());
+          const rename = next.rename?.kind === 'nodes' ? next.rename : undefined;
+          let updatedView = viewState;
+          if (updatedView.edgeBends) {
+            const targets = bendTargets(parseConfig(next.text).graph.edges);
+            const previousTargets = rename ? bendTargets(parseConfig(before).graph.edges) : undefined;
+            updatedView = withBends(updatedView, reconcileBends(updatedView.edgeBends, targets, previousTargets, rename));
+          }
+          if (rename && Object.hasOwn(updatedView.positions || {}, rename.from)) {
+            const positions = Object.assign(Object.create(null), updatedView.positions);
+            positions[rename.to] = positions[rename.from]; delete positions[rename.from];
+            updatedView = { ...updatedView, positions };
+          }
+          updatedView = normalizeState(updatedView);
+          if (JSON.stringify(updatedView) !== JSON.stringify(normalizeState(viewState))) {
+            viewState = updatedView; dirtyView = true; revision++;
+            post({ type: 'init', viewState, fileName: describe(store.uri), deferLayout: true }); await track(flush());
           }
           update(); reply({ ok: true, index: next.index, config: parseConfig(document.getText()).config, documentVersion: document.version });
         } catch (error) { update(); reply({ ok: false, message: String(error.message || error) }); }

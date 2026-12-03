@@ -21,9 +21,9 @@ if (!result.issues.length) {
 | `parseState(text)` | 厳密なJSONの表示データを読み、先頭BOM、200,000文字の上限、各項目を検証。不正な入力は例外にする。 |
 | `encodeState(value, legacy = false)` | 検証後、2スペースの字下げと末尾改行を持つJSON文字列へ変換。 |
 | `LIMITS`、`VIEW_LIMITS` | 従来の設定上限と表示データの文字数上限。 |
-| `graph` | 描画計算API: `WIDTH`、`HEIGHT`、`wrap`、`signature`、`layout`、`routes`、`bounds`。 |
+| `graph` | 配置・経路・出力範囲・手動湾曲の計算。`routes(nodes, edges, edgeBends?, targets?)` に湾曲値を渡せる。`bendTargets` が対象を照合し、`reconcileBends` がGUIで確定した人物IDの変更へ追従する。 |
 
-データ形式はversion 1のまま、`nodes`・`groups`・`edges` を維持します。項目の制約は [DATA_FORMAT.md](../../docs/DATA_FORMAT.md) を参照してください。ファイル選択・バイト列の読込と保存・文書の版・競合検知・Undo・エラーの表示は各ホストが担当します。
+設定本体は version 1 で、`nodes`・`groups`・`edges` を使います。表示データは、手動湾曲なしで version 1、手動湾曲ありで version 2 を使います。項目の制約は [DATA_FORMAT.md](../../docs/DATA_FORMAT.md) を参照してください。ファイル選択・バイト列の読込と保存・文書の版・競合検知・Undo・エラーの表示は各ホストが担当します。
 
 入口はCommonJSです。Web版は解析・編集・表示データのモジュールを `jsonc-parser` の公開ESM入口とともにバンドルします。[Web版の説明](../../apps/web/README-ja.md) を参照してください。`graph.js` は通常のscriptとしても読み込め、現在の共通UIは `globalThis.RelationsGraph` を使います。
 

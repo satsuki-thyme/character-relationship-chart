@@ -92,7 +92,85 @@
     return { edge, d: `M ${points[0].x} ${points[0].y} L ${points[1].x} ${points[1].y}`, label, extra: points,
       parallel: edge.setId ? { setId: edge.setId, lane, centerOffset: 0 } : undefined };
   }
-  function legacyRoutes(nodes, edges) {
+  const BEND_LIMIT = 100000;
+  const MIN_LOOP_HEIGHT = 56;
+
+  function bendKey(prefix, signature) {
+    // FNV-1a over the UTF-16LE bytes of a fixed-order JSON tuple.
+    let hash = 0xcbf29ce484222325n;
+    for (let i = 0; i < signature.length; i++) {
+      const code = signature.charCodeAt(i);
+      hash = BigInt.asUintN(64, (hash ^ BigInt(code & 255)) * 0x100000001b3n);
+      hash = BigInt.asUintN(64, (hash ^ BigInt(code >>> 8)) * 0x100000001b3n);
+    }
+    return prefix + hash.toString(16).padStart(16, '0');
+  }
+
+  function bendTargets(edges) {
+    const groups = new Map();
+    for (const edge of edges) {
+      if (edge.shape === 'straight') continue;
+      const pair = [edge.from, edge.to].sort();
+      const fields = edge.setId ? [edge.setId, ...pair] :
+        [edge.from, edge.to, edge.label, edge.description, edge.color, edge.arrow, edge.style, edge.shape];
+      const signature = JSON.stringify(fields);
+      const key = bendKey(edge.setId ? 's-' : 'e-', signature);
+      const group = groups.get(key);
+      if (!group) groups.set(key, { key, pair, signature, indexes: [edge.index], ambiguous: false });
+      else {
+        group.indexes.push(edge.index);
+        if (!edge.setId || signature !== group.signature) group.ambiguous = true;
+      }
+    }
+    const targets = new Map();
+    for (const group of groups.values()) if (!group.ambiguous) {
+      for (const index of group.indexes) targets.set(index, group);
+    }
+    return targets;
+  }
+
+  function withBends(state, bends) {
+    const { edgeBends, ...rest } = state;
+    return Object.keys(bends).length ? { ...rest, version: 2, edgeBends: bends } : { ...rest, version: 1 };
+  }
+
+  function reconcileBends(bends, targets, previousTargets, rename) {
+    const next = {};
+    for (const target of new Set(targets.values())) {
+      if (Object.hasOwn(bends, target.key)) next[target.key] = bends[target.key];
+    }
+    if (!rename || !previousTargets) return next;
+    for (const target of new Set(previousTargets.values())) {
+      if (!Object.hasOwn(bends, target.key) || !target.pair.includes(rename.from)) continue;
+      const replacement = targets.get(target.indexes[0]);
+      if (!replacement) continue;
+      const pair = target.pair.map(id => id === rename.from ? rename.to : id);
+      const reversed = pair[0] > pair[1];
+      next[replacement.key] = reversed ? -bends[target.key] : bends[target.key];
+    }
+    return next;
+  }
+
+  function bendDragOffset(bend, dx, dy) {
+    return Math.max(bend.min, Math.min(BEND_LIMIT, bend.offset + (dx * bend.x + dy * bend.y) / bend.gain));
+  }
+
+  function quadraticBounds(start, control, end) {
+    const points = [start, end];
+    for (const axis of ['x', 'y']) {
+      const t = (start[axis] - control[axis]) / (start[axis] - 2 * control[axis] + end[axis]);
+      if (t > 0 && t < 1) {
+        const s = 1 - t;
+        points.push({
+          x: s * s * start.x + 2 * s * t * control.x + t * t * end.x,
+          y: s * s * start.y + 2 * s * t * control.y + t * t * end.y
+        });
+      }
+    }
+    return points;
+  }
+
+  function legacyRoutes(nodes, edges, bends, targets, setRoute) {
     const map = new Map(nodes.map(n => [n.id, n])); const bundles = new Map();
     for (const edge of edges) {
       const key = JSON.stringify([edge.from, edge.to].sort());
@@ -101,24 +179,35 @@
     }
     const result = [];
     for (const bundle of bundles.values()) bundle.forEach((edge, i) => {
+      if (setRoute.has(edge.index)) return;
       const a = map.get(edge.from), b = map.get(edge.to);
+      const target = targets.get(edge.index);
+      const manual = target && Object.hasOwn(bends, target.key) ? bends[target.key] : undefined;
       if (a === b) {
-        const height = 104 + i * 66;
+        const automatic = 104 + i * 66;
         const start = { x: a.x - 40, y: a.y - HEIGHT / 2 - (edge.arrow === 'both' ? 7 : 0) };
         const end = { x: a.x + 40, y: a.y - HEIGHT / 2 - (edge.arrow !== 'none' ? 7 : 0) };
-        result.push({ edge, d: `M ${start.x} ${start.y} C ${a.x - 145} ${a.y - height - 30}, ${a.x + 145} ${a.y - height - 30}, ${end.x} ${end.y}`,
-          label: { x: a.x, y: a.y - height }, extra: [{ x: a.x, y: a.y - height - 30 }] });
+        const make = height => ({
+          edge, d: `M ${start.x} ${start.y} C ${a.x - 145} ${a.y - height - 30}, ${a.x + 145} ${a.y - height - 30}, ${end.x} ${end.y}`,
+          label: { x: a.x, y: a.y - automatic - (height - automatic) * .75 },
+          extra: [{ x: a.x - 145, y: a.y - height - 30 }, { x: a.x + 145, y: a.y - height - 30 }]
+        });
+        const height = manual === undefined ? automatic : Math.max(MIN_LOOP_HEIGHT, manual);
+        const route = make(height);
+        if (manual === undefined) route.extra = [{ x: a.x, y: a.y - height - 30 }];
+        if (target) route.bend = { offset: height, x: 0, y: -1, gain: .75, min: MIN_LOOP_HEIGHT, preview: value => [make(value)] };
+        result.push(route);
         return;
       }
       const first = edge.from < edge.to ? a : b, last = first === a ? b : a;
-      const dx = last.x - first.x, dy = last.y - first.y, length = Math.max(1, Math.hypot(dx, dy));
+      const dx = last.x - first.x, dy = last.y - first.y, distance = Math.hypot(dx, dy), length = Math.max(1, distance);
       if (edge.shape === 'straight') {
         const straight = bundle.filter(e => e.shape === 'straight');
         result.push(straightRoute(first, last, edge, straight.indexOf(edge), straight.length)); return;
       }
       const lane = (i - (bundle.length - 1) / 2) * 140 || (edge.shape === 'curved' ? 140 : 0);
       // Curve around unrelated cards when a straight connection would hide behind one.
-      function candidate(offset) {
+      function candidate(offset, avoid = true) {
         const control = { x: (a.x + b.x) / 2 - dy / length * offset, y: (a.y + b.y) / 2 + dx / length * offset };
         const start = clip(a, control, edge.arrow === 'both' ? 8 : 2), end = clip(b, control, edge.arrow !== 'none' ? 8 : 2);
         const samples = Array.from({ length: 19 }, (_, k) => {
@@ -126,29 +215,34 @@
           return { x: s * s * start.x + 2 * s * t * control.x + t * t * end.x, y: s * s * start.y + 2 * s * t * control.y + t * t * end.y };
         });
         const middle = samples[9]; let collisions = 0;
-        for (const node of nodes) {
+        if (avoid) for (const node of nodes) {
           if (node === a || node === b) continue;
           if (samples.some(p => Math.abs(p.x - node.x) < WIDTH / 2 + 14 && Math.abs(p.y - node.y) < HEIGHT / 2 + 14)) collisions += 2;
           if (edge.label && Math.abs(middle.x - node.x) < WIDTH / 2 + 95 && Math.abs(middle.y - node.y) < HEIGHT / 2 + 25) collisions += 3;
         }
-        return { control, start, end, samples, collisions };
+        const route = { edge, d: `M ${start.x} ${start.y} Q ${control.x} ${control.y}, ${end.x} ${end.y}`,
+          label: middle, extra: avoid ? samples : quadraticBounds(start, control, end) };
+        return { route, collisions, offset };
       }
-      let best = candidate(lane);
-      const offsets = lane ? [120, 220, 360, 540, 760].map(n => lane + Math.sign(lane) * n) : [-120, 120, -220, 220, -360, 360, -540, 540, -760, 760];
-      for (const offset of offsets) {
-        if (best.collisions === 0) break;
-        const next = candidate(offset);
-        if (next.collisions < best.collisions) best = next;
+      const adjusted = manual !== undefined && distance >= 1;
+      let best = adjusted ? candidate(manual, false) : candidate(lane);
+      if (!adjusted) {
+        const offsets = lane ? [120, 220, 360, 540, 760].map(n => lane + Math.sign(lane) * n) : [-120, 120, -220, 220, -360, 360, -540, 540, -760, 760];
+        for (const offset of offsets) {
+          if (best.collisions === 0) break;
+          const next = candidate(offset);
+          if (next.collisions < best.collisions) best = next;
+        }
       }
-      const { control, start, end } = best;
-      result.push({ edge, d: `M ${start.x} ${start.y} Q ${control.x} ${control.y}, ${end.x} ${end.y}`,
-        label: { x: (start.x + 2 * control.x + end.x) / 4, y: (start.y + 2 * control.y + end.y) / 4 }, extra: best.samples });
+      if (target && distance >= 1) best.route.bend = { offset: best.offset, x: -dy / length, y: dx / length, gain: .5,
+        min: -BEND_LIMIT, preview: value => [candidate(value, false).route] };
+      result.push(best.route);
     });
     return result.sort((a, b) => a.edge.index - b.edge.index);
   }
-  function routes(nodes, edges) {
-    if (!edges.some(e => e.setId)) return legacyRoutes(nodes, edges);
-    const fallback = new Map(legacyRoutes(nodes, edges).map(r => [r.edge.index, r]));
+  function routes(nodes, edges, bends = {}, targets = bendTargets(edges)) {
+    const setRoute = new Set();
+    if (!edges.some(e => e.setId)) return legacyRoutes(nodes, edges, bends, targets, setRoute);
     const byId = new Map(nodes.map(n => [n.id, n])), pairs = new Map(), result = [];
     for (const edge of edges) {
       const key = JSON.stringify([edge.from, edge.to].sort());
@@ -165,12 +259,13 @@
       let unitIndex = 0;
       for (const members of units.values()) {
         const centerOffset = (unitIndex++ - (units.size - 1) / 2) * 190 || (members[0].shape === 'curved' ? 160 : 0);
-        if (members[0].shape === 'straight' || !members[0].setId || members.length < 2 || members[0].from === members[0].to) {
-          result.push(...members.map(e => fallback.get(e.index))); continue;
-        }
+        if (members[0].shape === 'straight' || !members[0].setId || members.length < 2 || members[0].from === members[0].to) continue;
         const ids = [members[0].from, members[0].to].sort(), a = byId.get(ids[0]), b = byId.get(ids[1]);
-        const dx = b.x - a.x, dy = b.y - a.y, distance = Math.max(1, Math.hypot(dx, dy));
-        function build(offset) {
+        const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy), distance = Math.max(1, length);
+        const target = targets.get(members[0].index);
+        const manual = length >= 1 && target && Object.hasOwn(bends, target.key) ? bends[target.key] : undefined;
+        for (const edge of members) setRoute.add(edge.index);
+        function build(offset, avoid = true) {
           const control = { x: (a.x + b.x) / 2 - dy / distance * offset, y: (a.y + b.y) / 2 + dx / distance * offset };
           let collisions = 0;
           const family = members.map((edge, index) => {
@@ -201,7 +296,7 @@
             else clipped = [intersection(samples[first - 1], samples[first], a, firstPad), ...samples.slice(first, last + 1), intersection(samples[last + 1], samples[last], b, lastPad)];
             const labelT = Math.abs(dy) > Math.abs(dx) * .7 ? .3 + .4 * index / Math.max(1, members.length - 1) : .5;
             const label = point(labelT);
-            for (const n of nodes) {
+            if (avoid) for (const n of nodes) {
               if (n === a || n === b) continue;
               if (clipped.some(p => inside(p, n, 15))) collisions += 2;
               if (edge.label && Math.abs(label.x - n.x) < WIDTH / 2 + 100 && Math.abs(label.y - n.y) < HEIGHT / 2 + 26) collisions += 3;
@@ -211,12 +306,19 @@
           });
           return { family, collisions };
         }
-        let best = build(centerOffset);
-        const offsets = centerOffset ? [160, 280, 440, 680, 980].map(n => centerOffset + Math.sign(centerOffset) * n) : [-160, 160, -280, 280, -440, 440, -680, 680, -980, 980];
-        for (const offset of offsets) { if (!best.collisions) break; const next = build(offset); if (next.collisions < best.collisions) best = next; }
-        result.push(...best.family);
+        let best = manual === undefined ? build(centerOffset) : build(manual, false);
+        if (manual === undefined) {
+          const offsets = centerOffset ? [160, 280, 440, 680, 980].map(n => centerOffset + Math.sign(centerOffset) * n) : [-160, 160, -280, 280, -440, 440, -680, 680, -980, 980];
+          for (const offset of offsets) { if (!best.collisions) break; const next = build(offset); if (next.collisions < best.collisions) best = next; }
+        }
+        if (target && length >= 1) for (const route of best.family) {
+          route.bend = { offset: route.parallel.centerOffset, x: -dy / distance, y: dx / distance, gain: .5,
+            min: -BEND_LIMIT, preview: value => build(value, false).family };
+        }
+        for (const route of best.family) result.push(route);
       }
     }
+    for (const route of legacyRoutes(nodes, edges, bends, targets, setRoute)) result.push(route);
     return result.sort((a, b) => a.edge.index - b.edge.index);
   }
   function bounds(nodes, paths = []) {
@@ -227,8 +329,12 @@
       xs.push(path.label.x - 120, path.label.x + 120); ys.push(path.label.y - 26, path.label.y + 26);
       for (const p of path.extra) { xs.push(p.x); ys.push(p.y); }
     }
-    const x = Math.min(...xs), y = Math.min(...ys);
-    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+    let x = Infinity, y = Infinity, right = -Infinity, bottom = -Infinity;
+    for (let i = 0; i < xs.length; i++) {
+      x = Math.min(x, xs[i]); y = Math.min(y, ys[i]);
+      right = Math.max(right, xs[i]); bottom = Math.max(bottom, ys[i]);
+    }
+    return { x, y, width: right - x, height: bottom - y };
   }
-  return { WIDTH, HEIGHT, wrap, signature, layout, routes, bounds };
+  return { WIDTH, HEIGHT, BEND_LIMIT, wrap, signature, layout, routes, bounds, bendTargets, withBends, reconcileBends, bendDragOffset };
 });

@@ -17,7 +17,8 @@
     let state = { version: 1 }, graph, positioned = [], paths = [], selected = null, drag = null;
     let camera = { x: 0, y: 0, scale: 1 }, hasCamera = false, pendingFrame = false;
     let nodeEls = new Map(), edgeEls = new Map(), edgeLabelEls = new Map();
-    let statusText = '', issueMessages = [], lastSize, initializingView = false;
+    let bendTargets = new Map(), edgeRoutes = new Map();
+    let statusText = '', issueMessages = [], lastSize, initializingView = false, deferredView = false;
     const svgEl = (name, attrs = {}, text) => {
       const e = document.createElementNS(NS, name);
       for (const [key, value] of Object.entries(attrs)) e.setAttribute(key, String(value));
@@ -30,7 +31,7 @@
     };
     function save(initialize = false, record = true) {
       const rect = svg.getBoundingClientRect();
-      state.version = 1; state.camera = { ...camera };
+      state.camera = { ...camera };
       if (rect.width > 0 && rect.height > 0) Object.assign(state.camera, { width: rect.width, height: rect.height });
       // Persist the complete rendered arrangement. Saving only dragged nodes
       // reruns auto-layout around those pins on reload and moves other nodes.
@@ -70,6 +71,7 @@
     }
     function fit(persist = true) {
       if (!graph) return;
+      if (drag?.type === 'bend') cancelDrag();
       const rect = svg.getBoundingClientRect(), box = G.bounds(positioned, paths);
       const scale = Math.max(0.01, Math.min(1.35, (rect.width - 90) / (box.width + 50), (rect.height - 85) / (box.height + 50)));
       camera = { x: rect.width / 2 - (box.x + box.width / 2) * scale, y: rect.height / 2 - (box.y + box.height / 2) * scale, scale };
@@ -77,6 +79,7 @@
       if (persist) save(); else if (capabilities.viewCapture) save(true);
     }
     function zoom(factor, center) {
+      if (drag?.type === 'bend') cancelDrag();
       const rect = svg.getBoundingClientRect(); const point = center || { x: rect.width / 2, y: rect.height / 2 };
       const next = Math.max(0.01, Math.min(4, camera.scale * factor));
       const ratio = next / camera.scale;
@@ -92,14 +95,15 @@
     function paintEdges() {
       const layer = $('edges'), labels = $('edge-labels'), defs = $('defs');
       layer.replaceChildren(); labels.replaceChildren(); defs.replaceChildren(); edgeEls = new Map(); edgeLabelEls = new Map();
-      paths = G.routes(positioned, graph.edges);
+      paths = G.routes(positioned, graph.edges, state.edgeBends, bendTargets);
+      edgeRoutes = new Map(paths.map(route => [route.edge.index, route]));
       for (const route of paths) {
         const edge = route.edge, color = edge.color || defaultLine();
         const marker = svgEl('marker', { id: `arrow-${edge.index}`, markerWidth: 9, markerHeight: 9, refX: 8, refY: 4.5, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse', viewBox: '0 0 9 9' });
         marker.append(svgEl('path', { d: 'M 0 0 L 9 4.5 L 0 9 z', fill: color })); defs.append(marker);
         const from = graph.nodes.find(n => n.id === edge.from), to = graph.nodes.find(n => n.id === edge.to);
         const relationship = `${from.label} ${edge.arrow === 'both' ? '↔' : edge.arrow === 'none' ? '―' : '→'} ${to.label}: ${edge.label || '関係'}`;
-        const group = svgEl('g', { class: 'edge', 'data-edge': edge.index, tabindex: '0', role: 'button', 'aria-label': relationship });
+        const group = svgEl('g', { class: route.bend ? 'edge bendable' : 'edge', 'data-edge': edge.index, tabindex: '0', role: 'button', 'aria-label': relationship });
         group.append(svgEl('title', {}, `${relationship}${edge.description ? '\n' + edge.description : ''}`));
         const line = svgEl('path', { class: 'edge-line', d: route.d, stroke: color, 'stroke-linejoin': 'round' });
         if (edge.arrow !== 'none') line.setAttribute('marker-end', `url(#arrow-${edge.index})`);
@@ -107,6 +111,7 @@
         if (edge.style !== 'solid') line.setAttribute('stroke-dasharray', edge.style === 'dashed' ? '7 5' : '2 5');
         if (edge.style === 'dotted') line.setAttribute('stroke-linecap', 'round');
         group.append(line, svgEl('path', { class: 'edge-hit', d: route.d }));
+        if (route.bend) group.addEventListener('pointerdown', event => beginBendDrag(event, route));
         const activate = event => { if (!drag?.moved) { event.stopPropagation(); select({ kind: 'edge', index: edge.index }); } };
         if (edge.label) {
           // A separate layer keeps every label above every stroke and arrow.
@@ -121,7 +126,10 @@
           labelGroup.addEventListener('click', activate);
           labels.append(labelGroup); edgeLabelEls.set(edge.index, labelGroup);
         }
-        group.addEventListener('click', activate);
+        group.addEventListener('click', event => {
+          // Pointer capture handles the click on pointerup for bendable edges.
+          if (!route.bend || event.detail === 0) activate(event);
+        });
         group.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select({ kind: 'edge', index: edge.index }); } });
         layer.append(group); edgeEls.set(edge.index, group);
       }
@@ -192,6 +200,19 @@
         if (editor) { const editButton = el('button', 'detail-edit', 'この関係を編集'); editButton.addEventListener('click', () => editor.open('edges', edge.index)); box.append(editButton); }
         box.append(el('div', 'detail-id', `線の形: ${{ auto: '自動', straight: '直線', curved: '曲線' }[edge.shape || 'auto']}`));
         if (edge.setId) box.append(el('div', 'detail-id', `セットID: ${edge.setId}`));
+        const target = bendTargets.get(edge.index);
+        if (target && Object.hasOwn(state.edgeBends || {}, target.key)) {
+          const reset = el('button', 'detail-edit', '湾曲を自動に戻す');
+          reset.id = 'reset-edge-bend';
+          reset.disabled = issueMessages.length > 0;
+          reset.addEventListener('click', () => {
+            const bends = { ...state.edgeBends };
+            delete bends[target.key];
+            applyBends(bends);
+            edgeEls.get(edge.index)?.focus();
+          });
+          box.append(reset);
+        }
       }
     }
     function select(selection) { selected = selection; if (selection && !state.ui?.focus && !state.ui?.details) setUi('details', true); describeSelection(); highlight(); }
@@ -223,6 +244,43 @@
       }
       $('stats').textContent = `${graph.nodes.length} 人物・項目 / ${graph.edges.length} 関係${query ? ` / 検索 ${matches.length} 件` : ''}`;
     }
+    function applyBends(bends) {
+      state = G.withBends(state, bends);
+      paintEdges(); highlight(); describeSelection();
+      save();
+    }
+    function beginBendDrag(event, route) {
+      if (event.button !== 0 || drag || issueMessages.length) return;
+      event.preventDefault(); event.stopPropagation();
+      const target = bendTargets.get(route.edge.index);
+      drag = { type: 'bend', index: route.edge.index, target, bend: route.bend, origin: localPoint(event),
+        scale: camera.scale, moved: false, pointer: event.pointerId, amount: route.bend.offset };
+      svg.setPointerCapture(event.pointerId); svg.classList.add('dragging');
+    }
+    function previewBend(interaction) {
+      const { bend, target, amount } = interaction;
+      const originals = target.indexes.map(index => edgeRoutes.get(index));
+      const preview = amount === bend.offset ? originals : bend.preview(amount);
+      for (const route of preview) {
+        const group = edgeEls.get(route.edge.index), label = edgeLabelEls.get(route.edge.index);
+        for (const path of group.querySelectorAll('path')) path.setAttribute('d', route.d);
+        if (label) {
+          const original = edgeRoutes.get(route.edge.index).label;
+          if (amount === bend.offset) label.removeAttribute('transform');
+          else label.setAttribute('transform', `translate(${route.label.x - original.x} ${route.label.y - original.y})`);
+        }
+      }
+    }
+    function moveBend(interaction, point) {
+      const dx = point.x - interaction.origin.x, dy = point.y - interaction.origin.y;
+      if (Math.hypot(dx, dy) > 3) interaction.moved = true;
+      if (!interaction.moved) return;
+      const projected = G.bendDragOffset(interaction.bend, dx / interaction.scale, dy / interaction.scale);
+      const amount = Math.abs(projected - interaction.bend.offset) <= 1e-7 ? interaction.bend.offset : projected;
+      if (amount === interaction.amount) return;
+      interaction.amount = amount;
+      previewBend(interaction);
+    }
     function beginNodeDrag(event, node) {
       if (event.button !== 0 || drag) return;
       event.preventDefault(); event.stopPropagation();
@@ -238,7 +296,9 @@
     });
     svg.addEventListener('pointermove', event => {
       if (!drag || event.pointerId !== drag.pointer) return;
-      const p = localPoint(event); if (Math.hypot(p.x - drag.origin.x, p.y - drag.origin.y) > 3) drag.moved = true;
+      const p = localPoint(event);
+      if (drag.type === 'bend') { moveBend(drag, p); return; }
+      if (Math.hypot(p.x - drag.origin.x, p.y - drag.origin.y) > 3) drag.moved = true;
       if (!drag.moved) return;
       if (drag.type === 'pan') {
         camera.x = drag.x + p.x - drag.origin.x; camera.y = drag.y + p.y - drag.origin.y; hasCamera = true; transform();
@@ -252,6 +312,18 @@
       if (!drag || event.pointerId !== drag.pointer) return;
       const finished = drag; drag = null; svg.classList.remove('dragging');
       if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+      if (finished.type === 'bend') {
+        if (event.type === 'pointerup') {
+          moveBend(finished, localPoint(event));
+          if (!finished.moved) select({ kind: 'edge', index: finished.index });
+          else if (finished.amount !== finished.bend.offset) {
+            applyBends({ ...state.edgeBends, [finished.target.key]: finished.amount });
+          }
+        } else if (finished.amount !== finished.bend.offset) {
+          finished.amount = finished.bend.offset; previewBend(finished);
+        }
+        return;
+      }
       if (finished.type === 'node') {
         if (finished.moved) {
           const original = graph.nodes.find(n => n.id === finished.node.id);
@@ -285,6 +357,7 @@
     });
 
     function buildSvg() {
+      if (drag?.type === 'bend') cancelDrag();
       const box = G.bounds(positioned, paths), pad = 50, titleSpace = 54;
       const root = svgEl('svg', { width: Math.ceil(box.width + pad * 2), height: Math.ceil(box.height + pad * 2 + titleSpace), viewBox: `${box.x - pad} ${box.y - pad - titleSpace} ${box.width + pad * 2} ${box.height + pad * 2 + titleSpace}` });
       const bg = getComputedStyle(document.body).backgroundColor, fg = getComputedStyle(document.body).color;
@@ -354,13 +427,17 @@
       $('save-view').addEventListener('click', () => { save(); host.saveView(); });
       $('reload-view').addEventListener('click', () => host.reloadView());
     }
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || drag?.type !== 'bend') return;
+      e.preventDefault(); e.stopPropagation(); cancelDrag();
+    }, true);
     document.addEventListener('keydown', e => { if ($('config-editor').open) return; if (e.key === 'Escape') { const menu = $('more-menu'); if (menu.open && menu.contains(document.activeElement)) menu.querySelector('summary').focus(); menu.open = false; if (state.ui?.focus) setUi('focus', false); } });
     document.addEventListener('pointerdown', e => { if (!$('more-menu').contains(e.target)) $('more-menu').open = false; });
     $('zoom-in').addEventListener('click', () => zoom(1.2)); $('zoom-out').addEventListener('click', () => zoom(1 / 1.2));
     $('clear-selection').addEventListener('click', () => { $('search').value = ''; select(null); });
     $('search').addEventListener('input', highlight);
-    $('layout').addEventListener('change', () => { if (!graph) return; state.layout = $('layout').value; state.positions = {}; positioned = G.layout(graph, state.layout); render(); fit(); });
-    $('reset').addEventListener('click', () => { if (!graph) return; state.positions = {}; positioned = G.layout(graph, state.layout); render(); fit(); });
+    $('layout').addEventListener('change', () => { if (!graph) return; if (drag?.type === 'bend') cancelDrag(); state.layout = $('layout').value; state.positions = {}; positioned = G.layout(graph, state.layout); render(); fit(); });
+    $('reset').addEventListener('click', () => { if (!graph) return; if (drag?.type === 'bend') cancelDrag(); state.positions = {}; positioned = G.layout(graph, state.layout); render(); fit(); });
     $('export').addEventListener('click', exportSvg);
     new ResizeObserver(() => {
       const rect = svg.getBoundingClientRect();
@@ -368,19 +445,25 @@
       else if (lastSize && hasCamera) { camera.x += (rect.width - lastSize.width) / 2; camera.y += (rect.height - lastSize.height) / 2; transform(); }
       lastSize = { width: rect.width, height: rect.height };
     }).observe(svg);
-    new MutationObserver(() => { if (graph) render(); }).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
+    new MutationObserver(() => {
+      if (!graph) return;
+      render();
+      if (drag?.type === 'bend' && drag.moved) previewBend(drag);
+    }).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
     host.onView(message => {
       initializingView = true;
       cancelDrag(false); // The host has already published a new view; do not overwrite it.
       // A different document must not inherit selection, camera or positions.
       if (message.reset) {
-        graph = null; positioned = []; paths = []; selected = null; $('search').value = '';
+        graph = null; positioned = []; paths = []; selected = null; bendTargets.clear(); $('search').value = '';
         camera = { x: 0, y: 0, scale: 1 }; hasCamera = false;
       }
       state = message.viewState || { version: 1 };
+      deferredView = !!message.deferLayout;
+      if (graph && !deferredView && state.edgeBends) state = G.withBends(state, G.reconcileBends(state.edgeBends, bendTargets));
       $('storage-file').textContent = message.fileName || '';
       applyUi(); restoreCamera();
-      if (graph && !message.deferLayout) { positioned = G.layout(graph, state.layout || graph.layout, state.positions); render(); }
+      if (graph && !deferredView) { positioned = G.layout(graph, state.layout || graph.layout, state.positions); render(); }
     });
     if (capabilities.viewStorage) host.onStorage(message => {
       $('storage-error').hidden = message.status !== 'error';
@@ -394,7 +477,7 @@
       statusText = issueMessages.length ? '設定エラー' : message.dirty ? '未保存の編集を反映中' : '設定を反映済み';
       $('status').textContent = statusText; $('status').title = message.fileName || '';
       $('export').disabled = exporting || !capabilities.exportSvg || issueMessages.length > 0 || !(message.graph || graph)?.nodes.length;
-      if (!message.graph) return;
+      if (!message.graph) { if (drag?.type === 'bend') cancelDrag(false); return; }
       const first = !graph;
       // VS Code also republishes an unchanged config on panel visibility and
       // source-save events. Keep the rendered arrangement in that case: live
@@ -403,7 +486,10 @@
       const sameGraph = !first && JSON.stringify(graph) === JSON.stringify(message.graph);
       const previousLayout = state.layout;
       cancelDrag(false);
+      if (!sameGraph) bendTargets = G.bendTargets(message.graph.edges);
       graph = message.graph;
+      if (message.edgeBends) state = G.withBends(state, message.edgeBends);
+      else if (state.edgeBends) state = G.withBends(state, G.reconcileBends(state.edgeBends, bendTargets));
       if (message.rename?.kind === 'nodes') {
         const { from, to } = message.rename;
         if (Object.hasOwn(state.positions || {}, from)) {
@@ -420,7 +506,8 @@
       $('title').textContent = graph.title; $('title').title = graph.title; $('description').textContent = graph.description;
       $('empty').hidden = graph.nodes.length !== 0;
       $('legend').replaceChildren(...graph.groups.map(g => badge(g.label, g.color)));
-      if (message.restoreView || !sameGraph || previousLayout !== state.layout) positioned = G.layout(graph, state.layout, state.positions);
+      if (message.restoreView || deferredView || !sameGraph || previousLayout !== state.layout) positioned = G.layout(graph, state.layout, state.positions);
+      deferredView = false;
       render(); describeSelection();
       if (!hasCamera) requestAnimationFrame(() => { if (!hasCamera) fit(false); });
       else if (capabilities.viewCapture) save(first || initializingView);

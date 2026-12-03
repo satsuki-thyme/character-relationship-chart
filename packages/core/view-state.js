@@ -1,11 +1,15 @@
 'use strict';
+const { BEND_LIMIT } = require('./graph');
+const bendKey = /^(?:e|s)-[0-9a-f]{16}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const object = o => o && typeof o === 'object' && !Array.isArray(o);
 function normalizeState(input, legacy = false) {
   if (!object(input)) throw new Error('表示データはJSONオブジェクトにしてください。');
   if (!legacy) {
-    if (input.version !== 1) throw new Error('表示データの version は 1 にしてください。');
-    for (const key of Object.keys(input)) if (!['version', 'layout', 'configLayout', 'positions', 'camera', 'ui'].includes(key)) throw new Error(`表示データに未対応の項目「${key}」があります。`);
+    if (![1, 2].includes(input.version)) throw new Error('表示データの version は 1 または 2 にしてください。');
+    const fields = ['version', 'layout', 'configLayout', 'positions', 'camera', 'ui'];
+    if (input.version === 2) fields.push('edgeBends');
+    for (const key of Object.keys(input)) if (!fields.includes(key)) throw new Error(`表示データに未対応の項目「${key}」があります。`);
   }
   const out = { version: 1, positions: Object.create(null) };
   for (const key of ['layout', 'configLayout']) if (input[key] !== undefined) {
@@ -39,6 +43,18 @@ function normalizeState(input, legacy = false) {
       out.ui[key] = input.ui[key];
     }
     if (!legacy && Object.keys(input.ui).some(k => !['details', 'focus'].includes(k))) throw new Error('ui に未対応の項目があります。');
+  }
+  if (!legacy && input.version === 2) {
+    if (!object(input.edgeBends)) throw new Error('手動の湾曲は edgeBends に指定してください。');
+    const keys = Object.keys(input.edgeBends).sort();
+    if (!keys.length || keys.length > 1000) throw new Error('edgeBends は1〜1,000個の湾曲を指定してください。');
+    out.version = 2;
+    out.edgeBends = {};
+    for (const key of keys) {
+      const value = input.edgeBends[key];
+      if (!bendKey.test(key) || !Number.isFinite(value) || Math.abs(value) > BEND_LIMIT) throw new Error('関係線の保存された湾曲が不正です。');
+      out.edgeBends[key] = value;
+    }
   }
   return out;
 }

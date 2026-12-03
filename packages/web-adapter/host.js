@@ -4,6 +4,7 @@ const { editConfig: editText } = require('../core/edit');
 const { parseState, normalizeState, encodeState, VIEW_LIMITS } = require('../core/view-state');
 const { writableHandle, openOriginal, writeOriginal } = require('./file-access');
 const { createHistory } = require('./history');
+const { bendTargets, reconcileBends, withBends } = require('../core/graph');
 
 function readLocalFile(file) {
   return new Promise((resolve, reject) => {
@@ -166,7 +167,7 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
       if (disposed || !current) throw new Error('先に設定ファイルを読み込んでください。');
       if (!Number.isSafeInteger(baseVersion) || baseVersion !== version) throw new Error('画面の設定が変更されています。入力を確認してから再読込してください。');
       if (!operation || JSON.stringify(operation).length > 100000) throw new Error('編集内容が不正です。');
-      const before = snapshot();
+      const before = snapshot(), previousGraph = current.graph;
       const next = editText(documentText, operation), parsed = parseConfig(next.text);
       // Commit only a validated result. Successful edits supersede pending reads.
       documentText = next.text; serial++;
@@ -177,11 +178,17 @@ function createWebHost({ readText = readLocalFile, downloadText = downloadLocalF
       }
       const ids = new Set(current.config.nodes.map(node => node.id));
       for (const id of Object.keys(positions)) if (!ids.has(id)) delete positions[id];
+      const rename = next.rename?.kind === 'nodes' ? next.rename : undefined;
+      if (viewState.edgeBends) {
+        const targets = bendTargets(parsed.graph.edges);
+        const previousTargets = rename ? bendTargets(previousGraph.edges) : undefined;
+        viewState = withBends(viewState, reconcileBends(viewState.edgeBends, targets, previousTargets, rename));
+      }
       viewState = normalizeState({ ...viewState, positions });
       viewDirty = !sameView(encodeState(viewState), originalView);
       // The synchronous UI capture includes the resulting layout in this edit.
       groupingHistory = true;
-      try { emit(configListeners, { ...current, rename: next.rename }); }
+      try { emit(configListeners, { ...current, rename: next.rename, edgeBends: viewState.edgeBends || {} }); }
       finally { groupingHistory = false; }
       recordSnapshot(before);
       notifySave();

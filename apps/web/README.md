@@ -2,7 +2,7 @@
 
 [日本語](README-ja.md)
 
-**Web distribution, 2026-12-03 JST.** Extract `character-relationship-chart-web-stage10-2026-12-03.zip`.
+**Web distribution, 2026-12-03 JST.** Extract `character-relationship-chart-web-edge-bend-2026-12-03.zip`.
 
 Previous-stage record: the Stage 7 implementation and automated verification build was produced on 2026-10-04 JST and adds in-page Undo/Redo. **Stage 7 was formally accepted on 2026-10-09 JST** after the user reported main Web and VS Code checks, installation of the designated Stage 7 VSIX, and a VS Code Window reload. The three distribution/archive SHA-256 values match the Stage 7 implementation record; these are not measured hashes of the installed extension files. Stages 1–6 remain complete. Extract the full ZIP and open `index.html` in a desktop browser supporting JavaScript, FileReader, ResizeObserver, dialog and Blob downloads. Keep the included files together. VS Code, Node.js, a Web server and an Internet connection are not required.
 
@@ -19,6 +19,8 @@ Use **編集** to edit people, groups, relations and general settings with the s
 The shared core preserves existing editing semantics: multiple group memberships, references following person/group ID changes, incident relations removed with a person, and group memberships cleared when a group is deleted. General title/description can be added, changed or cleared. Untouched comments, line endings and indentation are preserved where possible. Inserting/deleting entries can reformat neighboring spans; this is not a whole-document JSON conversion. A `.json` input keeps its extension and the same JSONC-compatible content accepted by the extension.
 
 Search, click a node or edge for details, drag nodes or the canvas, zoom, switch layouts, or choose chart-only display. Dragging a node does not open details. All edge labels remain above the edge lines. Renaming a person also retains its temporary dragged position and selection. Layout changes stay in memory until explicitly saved/downloaded: closing/reloading the page or selecting another source discards unexported changes. Opening a source resets the previous selection, search and layout; a matching display file restores its saved layout.
+
+Drag a visible automatic or curved relationship line sideways to adjust the bend. Parallel lines in a set bend together. Drag a self-relationship vertically to adjust the loop height. The label follows the line. Release to apply the change, or press Esc during the drag to cancel. Select a line and use **湾曲を自動に戻す** in details to reset its bend. Each release or reset that changes the view is one Undo/Redo operation. SVG includes the applied lines and labels.
 
 Invalid data, read errors and invalid edits keep the last valid chart and preserve form input. Source and optional display data are accepted together only when both are valid. Multiple sources, mismatched display filenames and oversized inputs are rejected. Failed downloads retain the in-memory document for retry. A source replacement asks before discarding applied edits or an open form draft. This confirmation remains relevant after a download, because the application cannot verify that the browser saved it. Page closing/reloading requests a browser warning when edits remain, but browsers do not always show it. Confirm direct-save completion or the download destination before leaving.
 
@@ -67,7 +69,7 @@ The ZIP includes the sample JSONC, [project license](LICENSE.txt), [jsonc-parser
 
 ## Save and restore display data
 
-Choose **表示データをダウンロード** to export positions, camera translation/zoom, viewport size, layout and detail/chart-only flags as UTF-8 version-1 view JSON using the shared core. Search, selection, source data and unapplied form input are excluded. Save/export the config separately. Keep `cast.jsonc` with `cast.jsonc.view.json`, or `cast.json` with `cast.json.view.json`; the complete source extension is retained. Correct any browser-added filename suffix before importing the pair.
+Choose **表示データをダウンロード** to export positions, camera translation/zoom, viewport size, layout, detail/chart-only flags and manual curve adjustments as UTF-8 view JSON. View files with manual bends use version 2, which older builds cannot read. The current build reads existing version-1 files and writes version 1 when no manual bends are saved. Search, selection, source data and unapplied form input are excluded. Save/export the config separately. Keep `cast.jsonc` with `cast.jsonc.view.json`, or `cast.json` with `cast.json.view.json`; the complete source extension is retained. Correct any browser-added filename suffix before importing the pair.
 
 On supported browsers, **表示データを直接保存用に開く** explicitly selects and reads an existing matching sidecar, then **表示データを保存** updates only that file. **表示データの新規保存先を選ぶ** uses `showSaveFilePicker` and accepts only a matching new/empty file. A nonempty selection is refused: open it through the existing-view path first. The API does not identify whether a zero-byte target was just created or already existed. An empty file created by the picker is not automatically deleted after a later failure. No sibling path is discovered from the config handle.
 

@@ -1,5 +1,9 @@
 # 開発ガイド
 
+## 関係線の湾曲調整の検証
+
+`npm run check`、`npm test`、`npm run test:web` に加え、`node test/edge-bend-browser-check.js` を実行します。実ブラウザ試験は `CRC_WEB_DIR` で展開した製品 ZIP を指定できます。Windows の実 Extension Host でも、隔離プロファイルに対象 VSIX を導入した状態で関係線の操作、自動保存、閉じて開き直したときの復元、SVG 保存を確認します。設定・表示データの競合保護も既存のブラウザ試験で確認します。 [検証結果](../TESTING.md)
+
 ## 起動・検証
 
 Node.js 22以降、npm、デスクトップ版VS Code 1.85以降を使います。クローン／ZIP展開先の `package.json` があるディレクトリで実行します。
