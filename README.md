@@ -13,7 +13,7 @@ VS Code follows its current display language. The Web editor follows the browser
 
 ## Web editor
 
-Extract the entire `dist/character-relationship-chart-web-localization-2026-12-04.zip` and open `index.html` in a desktop browser. The sample opens at startup. Choose **Open Configuration** or drop a UTF-8 JSONC or JSON file, optionally with its matching `.view.json`. No server, VS Code, Node.js, or Internet connection is required to use the extracted files.
+Download `character-relationship-chart-web-0.1.1.zip` and its SHA-256 list from GitHub Releases. Extract the entire ZIP and open `index.html` in a desktop browser. [GitHub Releases](https://github.com/satsuki-thyme/character-relationship-chart/releases) The sample opens at startup. Choose **Open Configuration** or drop a UTF-8 JSONC or JSON file, optionally with its matching `.view.json`. No server, VS Code, Node.js, or Internet connection is required to use the extracted files.
 
 Use **Edit** to edit people, groups, relationships, and the chart title. **Apply** applies the form. Close the editor and choose **Download Configuration** to download the applied JSONC. Download display data separately as `<source filename>.view.json` to restore layout, zoom, camera, and display options. In browsers that provide file pickers and writable handles, you can explicitly open and save the original configuration and display files. Direct saves compare the original bytes and stop when they detect external changes or cannot verify the result. Downloads remain available when direct saving is unavailable or fails.
 
@@ -23,11 +23,11 @@ At Stage 10, the extracted ZIP was tested on Windows 11 in Chrome 158.0.8127.37,
 
 ## VS Code extension
 
-Install `dist/character-relationship-chart-localization-2026-12-04.vsix` via **Extensions → … → Install from VSIX** in desktop VS Code 1.85 or later, then run **Developer: Reload Window**. Run **Character Relationship Chart: サンプル設定を作成** from the Command Palette to create and open a sample. Open an existing `.jsonc` with **Show Relationship Chart** from its context menu. Existing `*.relations.json` files also have a context menu entry. Other JSON files can be selected from the command palette.
+Install `dist/character-relationship-chart-localization-2026-12-04.vsix` via **Extensions → … → Install from VSIX** in desktop VS Code 1.85 or later, then run **Developer: Reload Window**. Run **Character Relationship Chart: Create Sample Configuration** from the Command Palette to create and open a sample. Open an existing `.jsonc` with **Show Relationship Chart** from its context menu. Existing `*.relations.json` files also have a context menu entry. Other JSON files can be selected from the command palette.
 
 Use **Save and Apply** to apply and save GUI edits, and use Undo in the source text editor to undo them. The extension saves chart positions and display options alongside the source. Use the chart's **⋯** menu to save or reload display data, change or reset the layout, or save the entire chart as SVG. The extension checks for unsaved or externally changed content before overwriting it.
 
-The extension ID is `local.character-relationship-chart`, with version `0.1.0`. The command IDs are `characterRelationshipChart.open`, `characterRelationshipChart.createSample` and `characterRelationshipChart.migrateLegacy`. Identify this VSIX by filename and checksum. [Installation and migration details in Japanese](README-ja.md#拡張機能の識別子と旧版からの切り替え)
+The locally distributed VSIX described above has extension ID `local.character-relationship-chart` and version `0.1.0`. The command IDs are `characterRelationshipChart.open`, `characterRelationshipChart.createSample` and `characterRelationshipChart.migrateLegacy`. Identify this VSIX by filename and checksum. [Installation and migration details in Japanese](README-ja.md#拡張機能の識別子と旧版からの切り替え)
 
 ## Shared data and features
 
@@ -47,7 +47,7 @@ In **Edit → Relationships**, type in **Search by character name** to filter th
 
 ## Build and validate
 
-From the repository root, use Node.js 22 or later and npm.
+From the repository root, use Node.js 24 and npm. The `0.1.1` source also builds a local VSIX.
 
 ```sh
 npm ci

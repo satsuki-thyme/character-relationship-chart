@@ -123,6 +123,30 @@ ZIPは既存の同名ファイルへの上書きを拒否する。別フォル�
 
 第10段階時点のWebの配布対象は上記ZIPと `dist/character-relationship-chart-stage10-2026-12-03-SHA256SUMS.txt`。VS Codeは第9段階の `dist/character-relationship-chart-stage9-2026-12-03.vsix` を使う。公開指示を受けた後に、公開先・公開範囲・掲載文面を確定し、添付後に利用者と同じ経路からZIPを取得してハッシュを照合する。
 
+## 保留課題の第6工程の公開手順
+
+Web 版 0.1.1 は既存の GitHub Releases への一般配布が承認済み。Marketplace は候補の publisher で公開できることを確認してから進める。公開範囲と進捗は [第6工程の変更明細](../change-details/character-relationship-chart-publication-preparation-2026-12-04-ja.md)。
+
+### 配布版の確定と検証
+
+1. ローカルとリモートの `main`、タグ、Marketplace の既存 ID・版数、公開権限を照合する。今回の Web 公開版は `0.1.1`、GitHub のタグは `v0.1.1`。以前の `v0.1.0` は当時のソースを指す。新しい公開版は新規タグで示す。
+2. アプリ版を `package.json` と `package-lock.json` に、Web 配布版を `apps/web/` の両言語 README に反映する。Marketplace の VSIX は公開権限を確認した publisher を manifest に設定して作成する。変更履歴と英日 README に対象版、取得方法、対応環境、直接保存とダウンロード、旧版からの切り替えを記載する。拡張の `name`・コマンドID・データ形式は維持する。
+3. 配布コミットは `git -c core.autocrlf=false archive` で取り出し、LFを保った作業コピーと lockfile から `npm ci`、`npm run check`、`npm test`、`npm run test:web`、`npm run build:web` を実行する。`node scripts/package-web.js dist/web dist/character-relationship-chart-web-0.1.1.zip` でオフライン用 ZIP を作る。VSIX の通常生成は `npm run package`。公開用に README の相対リンクをタグに固定する場合は `npm exec -- vsce package --githubBranch v0.1.1 --out dist/character-relationship-chart-0.1.1.vsix` を使う。掲載前に英日案内、画像とリンク、同梱物、manifest の publisher・name・version・engines・コマンドを確認する。ZIP は11ファイルの許可リスト、サンプルとライセンスを照合する。両配布物のサイズと SHA-256 を記録する。[公式のパッケージと掲載文書の手順](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#marketplace-integration)
+4. Windows の隔離 VS Code に旧 VSIX と新 VSIX を順に導入し、旧IDで保存した設定と `.view.json` を新IDで開き直す。配置と変数参照、編集・保存・再読込を日本語と英語で確認する。Web ZIP は全展開し、ネットワークを切って既存設定と表示データ v1／v2、編集・ダウンロード・再読込を確認する。直接保存の対応条件と競合時のダウンロード経路も確認する。
+
+### Marketplace 登録と拡張IDの切り替え
+
+Marketplace 管理画面で、管理できる publisher と候補拡張IDへの公開権限を確認する。新規登録時は publisher ID と表示名を確認してから作成する。publisher ID は登録後に変更できない。初回は管理画面から検証済みの VSIX を手動アップロードする方法がある。継続的に自動公開する場合は GitHub Actions の Trusted Publishing（OIDC）を使える。Microsoft の掲載資料ではグローバル PAT の終了日に差異があり、Azure DevOps の告知は2027-01-27への延期を記載している。本手順の初回アップロードは PAT に依存しない。[Marketplace 公式手順](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) · [Azure DevOps の告知](https://devblogs.microsoft.com/devops/retirement-of-global-personal-access-tokens-in-azure-devops/)
+
+VS Code の拡張IDは `publisher.name`。旧版 `local.character-relationship-chart` と publisher が異なる場合、利用者は新しい拡張を導入する。旧版で未保存の設定・配置を保存し、内部にだけ残る配置は旧版の **Migrate Legacy Data to File**（旧版データをファイルへ移行）で書き出す。設定と隣の `.view.json` を確認し、相関図を閉じ、旧拡張を無効化する。新拡張を導入して Window を再読み込みし、元の設定ファイルから表示・保存を確認した後に旧版をアンインストールできる。ワークスペースの拡張推奨リストなど、旧拡張IDを直接記述した箇所は新IDに更新する。[VS Code の拡張IDと導入方法](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace) · [旧版データの移行手順](../README-ja.md#拡張機能の識別子と旧版からの切り替え)
+
+### Web 配布と公開先からの照合
+
+- GitHub Releases を選択した場合は、承認済みコミットに対応するタグを使ってリリースを下書きし、Web ZIP と SHA-256 一覧を添付して公開する。利用者向けには ZIP の全展開と `index.html` の起動を案内する。一般公開リポジトリでは、公開リリースと添付物は一般から取得できる。[リリース管理](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+- GitHub Pages を併設する場合は、同じ Web ZIP に含めた静的ファイルを公開対象にし、実測の HTTPS URL とオフライン用 ZIP の導線を案内する。公開環境のURLで、サブパスからの起動、相対アセット、日英切替、設定と配置の再読込・ダウンロードを確認する。`.github/workflows/` を使う場合は既存のドットファイル除外ルールを確認し、承認したワークフローだけを明示的に追跡する。[Pages の公式デプロイ手順](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+- 公開後は利用者と同じ経路で、別フォルダーへ配布物とチェックサムを取得する。Marketplace は拡張ビューの **Download Specific Version VSIX** から対象版を指定する。署名検証を有効にしたままインストールし、ID・版数・中身を検査する。取得時とアップロード前の外側のSHA-256をそれぞれ記録する。差があれば署名やZIPメタデータを含めて調べ、展開後の収録ファイルごとのSHA-256を比較する。説明できない差があれば照合は未完了とする。[Marketplace の取得と署名](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#can-i-download-an-extension-directly-from-the-marketplace)
+- Releases の ZIP は取得したバイト列の SHA-256 と公開前の値を比較する。リリースとタグ、タグと配布コミット、ZIP の構成を照合する。Pages を使う場合は公開 URL から静的ファイルを取得し、ZIP 内の対応ファイルと SHA-256 を比較する。取得日時、実測URL、環境、実施できなかった確認を `TESTING.md` と変更明細へ記録する。[GitHub のリリース添付物取得 API](https://docs.github.com/en/rest/releases/assets#get-a-release-asset)
+
 ## 保留課題の第5工程の配布物（2026-12-04 JST）
 
 英語・日本語を同梱した `dist/character-relationship-chart-web-localization-2026-12-04.zip` と `dist/character-relationship-chart-localization-2026-12-04.vsix` を配布用の検証対象とする。同じアプリ版0.1.0のため、ファイル名と `dist/character-relationship-chart-localization-2026-12-04-SHA256SUMS.txt` で識別する。[変更明細](../change-details/character-relationship-chart-localization-2026-12-04-ja.md)

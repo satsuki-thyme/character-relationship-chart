@@ -1,5 +1,12 @@
 # 検証結果と実機確認手順
 
+## 保留課題の第6工程 Web 0.1.1 公開前の検証（2026-12-04 JST）
+
+- Windows 11 の隔離作業コピー、Node.js 24.14.0／npm 11.9.0。lockfile で `npm ci --ignore-scripts` を実行し、`npm run check`、`npm test` 153件、`npm run test:web` 22件が成功。依存の Windows バイナリを使用した。最初の `npm ci` は一時環境の npm に `node-gyp` がなく失敗した。
+- `npm run build:web` と `scripts/package-web.js` で Web 0.1.1 のZIPを生成。英日READMEに版数を明記し、残る9ファイルは第5工程のZIPとバイト一致した。Windows の `core.autocrlf` による改行変換を無効にしたソースで生成した。
+- 展開した Web ZIP を Windows の Chrome 158.0.8127.108 と Edge 158.0.4370.45 で検証。両ブラウザの英語と日本語を、ネットワークを遮断した状態で起動した。320px幅の操作・既存JSONCと表示 v2・変数と診断・実ダウンロード・再読込を確認し、HTTP(S) リクエストとページエラーはいずれも0件。表示 v1 と競合保護は自動試験で確認した。
+- 0.1.1 でのOS標準ピッカーを含むネイティブ直接保存、macOS、Linux、Safari、モバイルは再試験していない。第5工程のVSIX実機記録は下記を参照。Marketplace 版の公開・署名・取得は publisher の権限確認後に検証する。[公開準備・配布物の照合](change-details/character-relationship-chart-publication-preparation-2026-12-04-ja.md)
+
 ## 保留課題の第5工程・英語化（2026-12-04 JST）
 
 - Node 153件、Web DOM 22件、共有UI等のDOM 27件、構文検査が合格。言語によるJSONCの編集結果・湾曲キー・表示データv1／v2の不一致がないことを検証した。

@@ -1,5 +1,7 @@
 # Character Relationship Chart — Web editor
 
+Web distribution version: **0.1.1**
+
 [日本語](README-ja.md)
 
 The editor follows the browser’s preferred language and defaults to English. Select **English** or **日本語** in the header to open that language in a new tab. Keep working in the earlier tab to retain its open file, edits and history. The included samples are `characters.en.relations.jsonc` and `characters.relations.jsonc`.

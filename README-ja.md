@@ -15,7 +15,7 @@ VS Code版はVS Codeの表示言語に、Web版はブラウザの優先言語に
 
 ## Web版
 
-`dist/character-relationship-chart-web-localization-2026-12-04.zip` をすべて展開し、`index.html` をブラウザで開いてください。起動時にサンプルが表示されます。**設定を開く**または画面へのドロップで、UTF-8のJSONC / JSONを読み込めます。任意で対応する `.view.json` も読み込めます。
+GitHub Releases から `character-relationship-chart-web-0.1.1.zip` とSHA-256一覧を取得します。ZIPをすべて展開し、`index.html` をブラウザで開いてください。[GitHub Releases](https://github.com/satsuki-thyme/character-relationship-chart/releases)起動時にサンプルが表示されます。**設定を開く**または画面へのドロップで、UTF-8のJSONC / JSONを読み込めます。任意で対応する `.view.json` も読み込めます。
 
 人物・グループ・関係・全体設定を共通GUIで編集できます。関係一覧を人物の表示名で絞り込む操作は [GUIで編集](#guiで編集) を参照してください。**編集 → 反映 → 編集画面を閉じる → 設定をダウンロード**で、元の名前を基本とするUTF-8の `.jsonc` / `.json` を取得できます。通常の読込・ドロップはダウンロード方式を維持します。対応環境では **直接保存用に開く → 編集 → 反映 → 編集画面を閉じる → 設定を保存** で元ファイルを更新できます。未反映の入力は暗黙に反映しません。人物・グループのID変更は参照へ追従し、人物削除時には接続する関係も削除します。変更対象外のコメント・整形を可能な範囲で保持します。
 
@@ -168,7 +168,7 @@ VS Code版の `.view.json` は表示を操作した約0.7秒後に自動保存�
 
 表示名は **Character Relationship Chart**、拡張機能IDは `local.character-relationship-chart` です。コマンドIDは `characterRelationshipChart.open`、`characterRelationshipChart.createSample`、`characterRelationshipChart.migrateLegacy` です。
 
-公開用のバージョンは `0.1.0` です。公開前の開発版から版数を振り直しています。既存の設定ファイルと `.view.json` をそのまま使えます。
+下記の切り替え手順は手動配布した `0.1.0` のVSIX向けです。`0.1.1` のソースからローカル用VSIXも作成できます。既存の設定ファイルと `.view.json` をそのまま使えます。
 
 1. 開発版で編集中の設定・配置を保存し、設定ファイルと隣の `.view.json` を確認します。内部保存だけに残っている配置は、表示データのファイル保存に対応した旧IDの開発版で移行してから切り替えます。
 2. 相関図タブを閉じます。現在の拡張IDと異なる開発版を使っている場合は、その拡張を無効化します。同じIDで版数の大きい開発版が入っている場合は、いったんアンインストールします。
