@@ -37,4 +37,4 @@ Character Relationship Chart
 - [x] 保留課題の第5工程 — 英語化（2026-12-04 JST完了）。Web版とVS Code版の英語・日本語表示、両言語のサンプル・説明書・画面例を整備。[変更明細](change-details/character-relationship-chart-localization-2026-12-04-ja.md)。
 - [ ] 保留課題の第6工程 — VS Code Marketplace登録・Web版公開（2026-12-04 JST着手）。[変更明細](change-details/character-relationship-chart-publication-preparation-2026-12-04-ja.md)・[公開手順](docs/RELEASE.md#保留課題の第6工程の公開手順)。
   - [ ] Marketplace。`satsuki-thyme.character-relationship-chart` の一般公開を条件付きで承認済み。publisher への公開権限を確認中。
-  - [ ] Web版。既存の GitHub Releases で `0.1.1` の Web ZIP と SHA-256 一覧を一般配布する承認済み。
+  - [x] Web版。`0.1.1` の Web ZIP と SHA-256 一覧を一般公開し、2026-12-04 JST に認証なしで再取得して照合済み。[GitHub Releases](https://github.com/satsuki-thyme/character-relationship-chart/releases/tag/v0.1.1)

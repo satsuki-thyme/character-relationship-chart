@@ -125,7 +125,7 @@ ZIPは既存の同名ファイルへの上書きを拒否する。別フォル�
 
 ## 保留課題の第6工程の公開手順
 
-Web 版 0.1.1 は既存の GitHub Releases への一般配布が承認済み。Marketplace は候補の publisher で公開できることを確認してから進める。公開範囲と進捗は [第6工程の変更明細](../change-details/character-relationship-chart-publication-preparation-2026-12-04-ja.md)。
+Web 版 0.1.1 は2026-12-04 JSTに一般公開し、認証なしで取得した ZIP と SHA-256 一覧を照合した。配布タグ `v0.1.1` は `dfb43dae01360411578d8f8b289c8b7ccc1438f8` を指す。Marketplace は候補の publisher で公開できることを確認してから進める。[Web 版 0.1.1](https://github.com/satsuki-thyme/character-relationship-chart/releases/tag/v0.1.1) · [第6工程の変更明細](../change-details/character-relationship-chart-publication-preparation-2026-12-04-ja.md)
 
 ### 配布版の確定と検証
 

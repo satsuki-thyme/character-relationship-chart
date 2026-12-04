@@ -26,7 +26,7 @@
 
 Marketplace の初回は管理画面から検証済み VSIX を手動アップロードする案。継続公開を自動化する場合は Trusted Publishing（OIDC）を選べる。現行の手動版は `local` の権限を示す根拠にならず、公開ページの確認では `local` publisher は存在し、候補の `satsuki-thyme` publisher と双方の対象拡張ページは 404。候補IDの空きと権限は認証済み管理画面で確認する。ドメイン所有を示す「Verified Publisher」バッジと、対象 publisher への公開権限は別の確認事項。[VS Code の発行手順](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) · [拡張 manifest](https://code.visualstudio.com/api/references/extension-manifest)
 
-Web の初回公開は GitHub Releases に決定した。公開版は `0.1.1`。現行 `v0.1.0` タグと、同じ `0.1.0` を使って手動配布した複数のVSIXを区別できる。第5工程までの変更に対応する配布コミットを固定する。[GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Pages の限定公開条件](https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/about-privately-published-github-pages-sites)
+Web の公開先は GitHub Releases に決定した。公開版は `0.1.1`。現行 `v0.1.0` タグと、同じ `0.1.0` を使って手動配布した複数のVSIXを区別できる。第5工程までの変更に対応する配布コミットを固定する。[GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Pages の限定公開条件](https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/about-privately-published-github-pages-sites)
 
 ## 維持する利用経路と公開後の判定
 
@@ -34,6 +34,21 @@ Web の初回公開は GitHub Releases に決定した。公開版は `0.1.1`。
 
 公表した版・配布コミットを確認し、公開先から取得した VSIX の識別子・バージョン・署名・内容、Web ZIP の内容と両配布物の SHA-256 を照合する。Pages も使う場合は公開された各静的ファイルを ZIP 内容と照合する。取得経路での起動と旧版からの移行を確認する。[配布手順](../docs/RELEASE.md#保留課題の第6工程の公開手順)
 
-## 公開の進捗
+## Web 0.1.1 の公開結果
 
-Marketplace は認証済み管理画面での権限確認待ち。確認後、候補の publisher に切り替えた VSIX を検証し、承認範囲に従って公開する。公開日・取得先・検証結果は `TESTING.md` と本明細に追記する。Marketplace の作業には公開権限と移行を扱うため、高推論を推奨する。
+2026-12-04 JST に `satsuki-thyme/character-relationship-chart` の GitHub Releases で Web ZIP と SHA-256 一覧を一般公開した。タグ `v0.1.1` は配布コミット `dfb43dae01360411578d8f8b289c8b7ccc1438f8`。`origin/main` とタグの反映を確認した。[公開リリース](https://github.com/satsuki-thyme/character-relationship-chart/releases/tag/v0.1.1)
+
+| 公開ファイル | バイト数 | SHA-256 |
+| --- | ---: | --- |
+| [Web ZIP](https://github.com/satsuki-thyme/character-relationship-chart/releases/download/v0.1.1/character-relationship-chart-web-0.1.1.zip) | 338611 | `b721d14f522bf56767358fc8c690af6304ef17c48a925ecaad1797d067d19d4e` |
+| [SHA-256 一覧](https://github.com/satsuki-thyme/character-relationship-chart/releases/download/v0.1.1/character-relationship-chart-web-0.1.1-SHA256SUMS.txt) | 109 | `cf703758af60b0631c6284e25f3a7e556bb41aa1b2b13ce8afc5130a8ae7209b` |
+
+認証なしで両ファイルを取得し、サイズ・SHA-256、GitHub API のダイジェスト、一覧に含まれる ZIP の値を照合した。公開タグの manifest と ZIP 内の英日 README の版数は `0.1.1`。ZIP の11ファイルを確認し、取得した ZIP を展開して Windows の Chrome で英日オフライン試験を再実施した。英日 README 以外の9ファイルは第5工程の ZIP と同じバイト列。[検証記録](../TESTING.md#保留課題の第6工程-web-011-の公開と検証2026-12-04-jst)
+
+## Marketplace の準備と残件
+
+`dist/satsuki-thyme.character-relationship-chart-0.1.1-candidate.vsix` はローカル検証用。789371バイト、SHA-256 は `dad791184c85f2def754f02b51225c0619112f86d3177a63629e73d8cb50eae0`。両 manifest の拡張ID `satsuki-thyme.character-relationship-chart` と版数 `0.1.1`、第5工程のVSIXと同じコマンドIDと実行ファイル、隔離した Windows VS Code での導入と表示版数を確認した。第5工程のVSIXに同梱されていた作業用翻訳キー一覧 `keys.json` と `markup-keys.json` は、候補の収録対象から外した。
+
+Windows の実 Extension Host で `local.character-relationship-chart@0.1.0` と候補VSIXを別の隔離環境に導入し、同じテスト用 JSONC と旧版で保存した表示データ v1／v2 を順に開いた。新IDで人物の配置と曲線の描画が一致し、GUIで説明を編集して保存しても変数参照と JSONC コメントを保持した。旧IDの内部ストレージにだけ残った利用者データの移行は、リリース手順に記載した。今回の実機試験はファイルに保存されたデータが対象。
+
+Marketplace は、候補 publisher への公開権限を認証済み管理画面で確認でき次第再開する。初回の権限確認と新ID向け掲載・移行案内の確定後に、配布ソースから最終VSIXを作成する。公開と取得後の署名・SHA-256照合がこの工程の残件。移行と公開権限を扱うため、高推論を推奨する。

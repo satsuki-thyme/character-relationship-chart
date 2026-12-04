@@ -1,11 +1,13 @@
 # 検証結果と実機確認手順
 
-## 保留課題の第6工程 Web 0.1.1 公開前の検証（2026-12-04 JST）
+## 保留課題の第6工程 Web 0.1.1 の公開と検証（2026-12-04 JST）
 
 - Windows 11 の隔離作業コピー、Node.js 24.14.0／npm 11.9.0。lockfile で `npm ci --ignore-scripts` を実行し、`npm run check`、`npm test` 153件、`npm run test:web` 22件が成功。依存の Windows バイナリを使用した。最初の `npm ci` は一時環境の npm に `node-gyp` がなく失敗した。
 - `npm run build:web` と `scripts/package-web.js` で Web 0.1.1 のZIPを生成。英日READMEに版数を明記し、残る9ファイルは第5工程のZIPとバイト一致した。Windows の `core.autocrlf` による改行変換を無効にしたソースで生成した。
 - 展開した Web ZIP を Windows の Chrome 158.0.8127.108 と Edge 158.0.4370.45 で検証。両ブラウザの英語と日本語を、ネットワークを遮断した状態で起動した。320px幅の操作・既存JSONCと表示 v2・変数と診断・実ダウンロード・再読込を確認し、HTTP(S) リクエストとページエラーはいずれも0件。表示 v1 と競合保護は自動試験で確認した。
 - 0.1.1 でのOS標準ピッカーを含むネイティブ直接保存、macOS、Linux、Safari、モバイルは再試験していない。第5工程のVSIX実機記録は下記を参照。Marketplace 版の公開・署名・取得は publisher の権限確認後に検証する。[公開準備・配布物の照合](change-details/character-relationship-chart-publication-preparation-2026-12-04-ja.md)
+- GitHub Releases の `v0.1.1` から認証なしで ZIP と SHA-256 一覧を再取得し、アップロード前のファイルとサイズ・SHA-256、GitHub API のダイジェストが一致。タグとコミット、ZIP 内の版数と全11ファイルを照合した。再取得した ZIP から Chrome で英語・日本語をオフライン起動し、編集・ダウンロード・再読込まで再確認した。[公開リリース](https://github.com/satsuki-thyme/character-relationship-chart/releases/tag/v0.1.1)
+- Marketplace 候補VSIXの両 manifest、収録物、隔離した Windows VS Code 1.149.0 で `satsuki-thyme.character-relationship-chart@0.1.1` の導入を確認。旧IDで保存した設定・表示 v1／v2 を新IDの実 Extension Host で開き、位置と曲線が一致。編集・保存後もコメントと変数参照を保持した。 Marketplace からの取得と署名の検証は公開後に行う。
 
 ## 保留課題の第5工程・英語化（2026-12-04 JST）
 
